@@ -64,17 +64,6 @@ npm start
 
 Para desenvolvimento, execute `npm run dev`. Em outro terminal, `npm run watch:css` recompila o CSS durante as alterações. Encerre cada processo com `Ctrl+C`.
 
-O Tailwind usa a [CLI oficial](https://tailwindcss.com/docs/installation/tailwind-cli), sem CDN. O arquivo-fonte fica em `src/styles/input.css`, com detecção de classes em `src/`, incluindo os templates EJS. O Express serve o CSS compilado em `/css/styles.css`.
-
-## Verificação
-
-- `http://localhost:3000/`: página EJS mínima para verificar renderização e estilos.
-- `http://localhost:3000/api/health`: retorna `{"status":"ok"}`; verifica apenas o servidor HTTP, sem consultar banco.
-
-Se alterar `PORT`, ajuste as URLs. As telas de Login, Dashboard, Agendamentos, Barbeiros e Serviços ficam para etapas posteriores.
-
-`docs/modelagem.md` não estava presente nesta branch durante a criação da estrutura inicial. A modelagem deve ser consultada quando estiver disponível; nenhum arquivo de modelagem foi criado ou alterado nesta etapa.
-
 ## Integrantes
 
 - Matheus Vendramini
