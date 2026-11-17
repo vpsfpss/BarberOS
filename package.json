@@ -1,0 +1,37 @@
+{
+  "name": "barbertime",
+  "version": "1.0.0",
+  "description": "O objetivo é criar um sistema de agendamento para uma barbearia, facilitando o cadastro de barbeiros, serviços e horários dos clientes.",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/styles.css --minify",
+    "watch:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/styles.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vpsfpss/BarberTime.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/vpsfpss/BarberTime/issues"
+  },
+  "homepage": "https://github.com/vpsfpss/BarberTime#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mysql2": "^3.24.6",
+    "sequelize": "^6.37.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "nodemon": "^3.1.14",
+    "tailwindcss": "^4.3.5"
+  }
+}
