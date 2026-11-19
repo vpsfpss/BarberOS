@@ -22,7 +22,7 @@ O projeto será desenvolvido utilizando a arquitetura MVC e uma API REST, com re
 
 ## Estrutura inicial
 
-Esta etapa contém apenas o servidor Express, renderização EJS, Tailwind e configuração de conexão Sequelize/MySQL. Não há models, tabelas, CRUD, login ou dashboard funcional.
+A estrutura inicial do servidor Express, da renderização EJS e do Tailwind já existe, assim como a configuração de conexão Sequelize/MySQL e o arquivo `banco.sql`. Os models Sequelize, o CRUD, o login e o dashboard funcional ainda não foram implementados.
 
 ```text
 src/
@@ -34,10 +34,19 @@ src/
   views/index.ejs          # Página mínima de verificação
   server.js
 public/css/styles.css     # Gerado pelo build, ignorado pelo Git
+banco.sql                 # Criação do banco e dados de exemplo
 .env.example
 package.json
 package-lock.json
 ```
+
+## Banco de dados
+
+O projeto utiliza MySQL e o banco se chama `barberos`. Ele possui as tabelas `barbeiros`, `servicos` e `agendamentos`. A tabela `agendamentos` tem duas chaves estrangeiras, que referenciam `barbeiros` e `servicos`.
+
+O script inclui 2 barbeiros, 2 serviços e 3 agendamentos fictícios. Ele também possui uma consulta com `INNER JOIN` para visualizar cliente, barbeiro, serviço, data e horário. O script pode ser executado novamente sem duplicar os registros de exemplo.
+
+Para executar o script, abra o MySQL Workbench, conecte-se ao servidor MySQL, abra o arquivo `banco.sql` e execute seu conteúdo pelo botão de execução.
 
 ## Instalação e execução
 
@@ -64,16 +73,6 @@ npm start
 
 Para desenvolvimento, execute `npm run dev`. Em outro terminal, `npm run watch:css` recompila o CSS durante as alterações. Encerre cada processo com `Ctrl+C`.
 
-O Tailwind usa a [CLI oficial](https://tailwindcss.com/docs/installation/tailwind-cli), sem CDN. O arquivo-fonte fica em `src/styles/input.css`, com detecção de classes em `src/`, incluindo os templates EJS. O Express serve o CSS compilado em `/css/styles.css`.
-
-## Verificação
-
-- `http://localhost:3000/`: página EJS mínima para verificar renderização e estilos.
-- `http://localhost:3000/api/health`: retorna `{"status":"ok"}`; verifica apenas o servidor HTTP, sem consultar banco.
-
-Se alterar `PORT`, ajuste as URLs. As telas de Login, Dashboard, Agendamentos, Barbeiros e Serviços ficam para etapas posteriores.
-
-`docs/modelagem.md` não estava presente nesta branch durante a criação da estrutura inicial. A modelagem deve ser consultada quando estiver disponível; nenhum arquivo de modelagem foi criado ou alterado nesta etapa.
 
 ## Integrantes
 
