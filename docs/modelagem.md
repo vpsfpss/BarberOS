@@ -23,8 +23,8 @@
 |---|---|---|
 | id | INT | PRIMARY KEY, AUTO_INCREMENT |
 | cliente_nome | VARCHAR(100) | NOT NULL |
-| barbeiro_id | INT | FOREIGN KEY |
-| servico_id | INT | FOREIGN KEY |
+| barbeiro_id | INT | FOREIGN KEY, NOT NULL |
+| servico_id | INT | FOREIGN KEY, NOT NULL |
 | data | DATE | NOT NULL |
 | horario | TIME | NOT NULL |
 
