@@ -22,13 +22,18 @@ O projeto será desenvolvido utilizando a arquitetura MVC e uma API REST, com re
 
 ## Estrutura inicial
 
-A estrutura inicial do servidor Express, da renderização EJS e do Tailwind já existe, assim como a configuração de conexão Sequelize/MySQL e o arquivo `banco.sql`. Os models Sequelize, o CRUD, o login e o dashboard funcional ainda não foram implementados.
+A estrutura inicial do servidor Express, da renderização EJS e do Tailwind já existe, assim como a configuração de conexão Sequelize/MySQL e o arquivo `banco.sql`. Os models Sequelize representam as tabelas do MySQL. O CRUD, o login e o dashboard funcional ainda não foram implementados.
 
 ```text
 src/
   config/database.js       # Configuração Sequelize, sem conectar na inicialização
   controllers/homeController.js
-  models/README.md        # Reservado às próximas etapas
+  models/
+    Barbeiro.js
+    Servico.js
+    Agendamento.js
+    index.js              # Relacionamentos entre os models
+    README.md
   routes/index.js
   styles/input.css        # Fonte do Tailwind
   views/index.ejs          # Página mínima de verificação
@@ -42,7 +47,7 @@ package-lock.json
 
 ## Banco de dados
 
-O projeto utiliza MySQL e o banco se chama `barberos`. Ele possui as tabelas `barbeiros`, `servicos` e `agendamentos`. A tabela `agendamentos` tem duas chaves estrangeiras, que referenciam `barbeiros` e `servicos`.
+O projeto utiliza MySQL e o banco se chama `barberos`. O arquivo `banco.sql` contém as tabelas `barbeiros`, `servicos` e `agendamentos` e seus relacionamentos. A tabela `agendamentos` tem duas chaves estrangeiras, que referenciam `barbeiros` e `servicos`.
 
 O script inclui 2 barbeiros, 2 serviços e 3 agendamentos fictícios. Ele também possui uma consulta com `INNER JOIN` para visualizar cliente, barbeiro, serviço, data e horário. O script pode ser executado novamente sem duplicar os registros de exemplo.
 
@@ -62,7 +67,7 @@ Copie `.env.example` para `.env`. No PowerShell:
 Copy-Item .env.example .env
 ```
 
-`PORT` usa 3000 por padrão. As variáveis `DB_*` serão utilizadas nas próximas etapas; não é necessário ter MySQL configurado para iniciar o servidor. O módulo de banco não chama `authenticate()` nem `sync()`.
+`PORT` usa 3000 por padrão. As variáveis `DB_*` configuram a conexão com o banco; não é necessário ter MySQL configurado para iniciar o servidor. O módulo de banco não chama `authenticate()` nem `sync()`.
 
 Compile o CSS antes de iniciar:
 
