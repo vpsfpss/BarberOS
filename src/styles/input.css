@@ -1,1 +1,19 @@
-@import "tailwindcss" source("../");
+﻿@import "tailwindcss" source("../");
+@source "../../public/js";
+
+@layer components {
+  .button-primary, .button-secondary, .button-danger {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2.5 text-sm font-semibold disabled:cursor-wait disabled:opacity-50;
+  }
+  .button-primary { @apply border-amber-300 bg-amber-300 text-zinc-950 enabled:hover:border-amber-200 enabled:hover:bg-amber-200; }
+  .button-secondary { @apply border-zinc-600 bg-zinc-900 text-zinc-200 enabled:hover:bg-zinc-800; }
+  .button-danger { @apply border-red-300/30 bg-transparent text-red-300 enabled:hover:bg-red-300/10; }
+  .field { @apply mt-2 min-h-11 w-full rounded-lg border border-zinc-600 bg-zinc-950 px-4 py-3 text-base text-zinc-100; }
+  .nav-disabled { @apply flex flex-wrap items-center justify-between gap-1 rounded-lg px-4 py-3 text-sm text-zinc-400; }
+  .nav-disabled small { @apply text-xs; }
+  .barbeiro-modal { width: calc(100% - 2rem); max-width: 32rem; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}
+:focus-visible { outline: 2px solid #fcd34d; outline-offset: 4px; }
+dialog { margin: auto; }
+dialog::backdrop { background: rgb(0 0 0 / .75); }
+[hidden] { display: none !important; }

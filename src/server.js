@@ -3,6 +3,9 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const routes = require('./routes');
+const barbeiroRoutes = require('./routes/barbeiroRoutes');
+const database = require('./config/database');
+require('./models');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -15,7 +18,25 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(routes);
+app.use('/api/barbeiros', barbeiroRoutes);
 
-app.listen(port, () => {
-  console.log(`BarberOS disponível em http://localhost:${port}`);
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ erro: 'JSON inválido.' });
+  }
+  return res.status(500).json({ erro: 'Erro interno do servidor.' });
 });
+
+async function iniciar() {
+  try {
+    await database.authenticate();
+    app.listen(port, () => {
+      console.log(`Conexão com MySQL estabelecida. BarberOS disponível na porta ${port}.`);
+    });
+  } catch (erro) {
+    console.error('Não foi possível conectar ao MySQL. Verifique a configuração e a disponibilidade do banco.');
+    process.exitCode = 1;
+  }
+}
+
+iniciar();

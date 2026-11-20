@@ -1,68 +1,36 @@
-# BarberTime
+﻿# BarberTime
 
-Projeto acadêmico de quatro estudantes do 3º semestre de Análise e Desenvolvimento de Sistemas. Sistema interno de uma única barbearia, acessível somente aos funcionários quando a autenticação estiver implementada.
+Projeto acadêmico de quatro estudantes do 3º semestre de Análise e Desenvolvimento de Sistemas. A aplicação usa o nome visual BarberOS e organiza a gestão interna de uma barbearia.
 
-## Funcionalidades planejadas
+## O que já existe
 
-- Cadastrar, listar, editar e excluir barbeiros.
-- Cadastrar, listar, editar e excluir serviços.
-- Cadastrar e consultar agendamentos.
-- Visualizar os serviços e barbeiros de cada agendamento.
+- Estrutura MVC com Node.js, Express, EJS e JavaScript.
+- MySQL com os models Sequelize Barbeiro, Servico e Agendamento e seus relacionamentos.
+- Conexão automática com MySQL antes de iniciar o servidor, sem criar tabelas automaticamente.
+- API REST de barbeiros em `/api/barbeiros`, com listagem, consulta por ID, cadastro, edição e exclusão.
+- Página `/barbeiros`, com formulário de cadastro e edição, confirmação de exclusão e atualização da lista por Fetch API.
+- Interface escura e responsiva com Tailwind CSS v4. A página inicial direciona para Barbeiros.
 
-## Tecnologias
-
-- HTML, JavaScript, Fetch API e Tailwind CSS
-- Node.js e Express
-- EJS
-- MySQL e Sequelize
-- bcrypt e express-session (etapas futuras)
-- mysql2 e dotenv
-
-O projeto será desenvolvido utilizando a arquitetura MVC e uma API REST, com requisições feitas por fetch.
-
-## Estrutura inicial
-
-Esta etapa contém apenas o servidor Express, renderização EJS, Tailwind e configuração de conexão Sequelize/MySQL. Não há models, tabelas, CRUD, login ou dashboard funcional.
-
-```text
-src/
-  config/database.js       # Configuração Sequelize, sem conectar na inicialização
-  controllers/homeController.js
-  models/README.md        # Reservado às próximas etapas
-  routes/index.js
-  styles/input.css        # Fonte do Tailwind
-  views/index.ejs          # Página mínima de verificação
-  server.js
-public/css/styles.css     # Gerado pelo build, ignorado pelo Git
-.env.example
-package.json
-package-lock.json
-```
+Barbeiros com agendamentos vinculados não podem ser excluídos. Dashboard, serviços, agendamentos e autenticação ainda não estão disponíveis na interface.
 
 ## Instalação e execução
 
-Requer Node.js 20 ou superior e npm. Na raiz do projeto:
+Requer Node.js 20 ou superior, npm e MySQL disponível.
 
 ```sh
 npm install
 ```
 
-Copie `.env.example` para `.env`. No PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-`PORT` usa 3000 por padrão. As variáveis `DB_*` serão utilizadas nas próximas etapas; não é necessário ter MySQL configurado para iniciar o servidor. O módulo de banco não chama `authenticate()` nem `sync()`.
-
-Compile o CSS antes de iniciar:
+Copie `.env.example` para `.env` e configure `PORT` e as variáveis `DB_*` conforme seu banco local. O banco deve ser preparado com `banco.sql` pelo MySQL Workbench; os models não criam as tabelas. Confira se `DB_NAME` corresponde ao banco criado pelo SQL.
 
 ```sh
 npm run build:css
-npm start
+npm run dev
 ```
 
-Para desenvolvimento, execute `npm run dev`. Em outro terminal, `npm run watch:css` recompila o CSS durante as alterações. Encerre cada processo com `Ctrl+C`.
+Abra `http://localhost:3000/barbeiros`, usando a porta configurada no `.env`. Use Adicionar barbeiro para cadastrar e os botões da lista para editar ou excluir. Em outro terminal, `npm run watch:css` recompila o CSS durante alterações. Para iniciar sem nodemon, use `npm start`.
+
+O servidor só fica disponível após validar a conexão com MySQL. Se a conexão falhar, confira as variáveis do `.env` e o serviço MySQL.
 
 ## Integrantes
 
