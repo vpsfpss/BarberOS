@@ -1,5 +1,9 @@
 exports.index = (req, res) => {
-  res.render('index', { title: 'BarberTime' });
+  res.redirect('/barbeiros');
+};
+
+exports.barbeiros = (req, res) => {
+  res.render('index', { title: 'Barbeiros | BarberOS' });
 };
 
 exports.health = (req, res) => {

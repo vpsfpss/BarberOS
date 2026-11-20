@@ -9,6 +9,7 @@ node_modules/
 
 # CSS gerado pelo Tailwind
 public/css/styles.css
+public/css/style.css
 
 # Logs
 *.log
