@@ -1,4 +1,5 @@
-const { ForeignKeyConstraintError } = require('sequelize');
+const { ForeignKeyConstraintError, Transaction } = require('sequelize');
+const database = require('../config/database');
 const { Servico, Agendamento } = require('../models');
 
 function idValido(id) {
@@ -47,11 +48,18 @@ exports.atualizar = async (req, res) => {
   if (!idValido(req.params.id)) return res.status(400).json({ erro: 'ID inválido.' });
   if (!dadosValidos(req.body)) return res.status(400).json({ erro: 'Nome, preço e duração são obrigatórios e devem ser válidos.' });
   try {
-    const servico = await Servico.findByPk(req.params.id);
-    if (!servico) return res.status(404).json({ erro: 'Serviço não encontrado.' });
-    const { nome, preco, duracao } = req.body;
-    await servico.update({ nome: nome.trim(), preco, duracao });
-    return res.json(servico);
+    const resultado = await database.transaction({ isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED }, async (transaction) => {
+      const servico = await Servico.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!servico) return { status: 404, erro: 'Serviço não encontrado.' };
+      const { nome, preco, duracao } = req.body;
+      if (servico.duracao !== duracao && await Agendamento.count({ where: { servico_id: servico.id }, transaction })) {
+        return { status: 409, erro: 'Não é possível alterar a duração de um serviço com agendamentos vinculados.' };
+      }
+      await servico.update({ nome: nome.trim(), preco, duracao }, { transaction });
+      return { servico };
+    });
+    if (resultado.erro) return res.status(resultado.status).json({ erro: resultado.erro });
+    return res.json(resultado.servico);
   } catch (erro) {
     return res.status(500).json({ erro: 'Erro interno do servidor.' });
   }
