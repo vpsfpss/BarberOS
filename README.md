@@ -38,3 +38,4 @@ O servidor só fica disponível após validar a conexão com MySQL. Se a conexã
 - Abner Wesley
 - Fernando Witsel
 - Cristhian Ivo
+- Kawan Gonçalves
