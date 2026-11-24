@@ -22,7 +22,8 @@ async function requisitar(caminho = '', opcoes = {}) {
   return resposta.status === 204 ? null : resposta.json();
 }
 
-function mostrarAviso(texto) {
+function mostrarAviso(texto, tipo = 'sucesso') {
+  aviso.dataset.tipo = tipo;
   aviso.textContent = texto;
   aviso.hidden = false;
 }
@@ -40,14 +41,14 @@ function abrirFormulario(barbeiro = null) {
 
 function criarItem(barbeiro) {
   const item = document.createElement('li');
-  item.className = 'flex flex-col gap-5 px-6 py-5 sm:flex-row sm:items-center sm:justify-between';
+  item.className = 'flex flex-col gap-5 px-4 py-4 sm:px-6 sm:flex-row sm:items-center sm:justify-between';
   const informacoes = document.createElement('div');
   informacoes.className = 'min-w-0 flex-1';
   const titulo = document.createElement('h3');
   titulo.className = 'wrap-anywhere font-semibold';
   titulo.textContent = barbeiro.nome;
   const detalhe = document.createElement('p');
-  detalhe.className = 'mt-1 wrap-anywhere text-sm text-zinc-400';
+  detalhe.className = 'mt-1 wrap-anywhere text-sm muted';
   detalhe.textContent = barbeiro.especialidade;
   informacoes.append(titulo, detalhe);
   const acoes = document.createElement('div');
@@ -69,7 +70,7 @@ function criarItem(barbeiro) {
       mostrarAviso('Barbeiro excluído com sucesso.');
       await carregar();
     } catch (erro) {
-      mostrarAviso(erro instanceof TypeError ? 'Falha de comunicação. Verifique sua conexão e tente novamente.' : erro.message);
+      mostrarAviso(erro instanceof TypeError ? 'Falha de comunicação. Verifique sua conexão e tente novamente.' : erro.message, 'erro');
     } finally {
       editar.disabled = excluir.disabled = false;
     }
