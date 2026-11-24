@@ -4,7 +4,7 @@ const { Sequelize } = require('sequelize');
 
 // A conexão será utilizada pelas próximas etapas, sem autenticação ou sync aqui.
 const database = new Sequelize(
-  process.env.DB_NAME || 'barbertime',
+  process.env.DB_NAME || 'barberos',
   process.env.DB_USER || '',
   process.env.DB_PASSWORD || '',
   {
