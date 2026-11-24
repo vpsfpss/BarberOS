@@ -5,6 +5,7 @@ const path = require('path');
 const routes = require('./routes');
 const barbeiroRoutes = require('./routes/barbeiroRoutes');
 const servicoRoutes = require('./routes/servicoRoutes');
+const agendamentoRoutes = require('./routes/agendamentoRoutes');
 const database = require('./config/database');
 require('./models');
 
@@ -21,6 +22,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(routes);
 app.use('/api/barbeiros', barbeiroRoutes);
 app.use('/api/servicos', servicoRoutes);
+app.use('/api/agendamentos', agendamentoRoutes);
 
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
