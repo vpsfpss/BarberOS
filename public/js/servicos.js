@@ -33,7 +33,8 @@ function mensagemErro(erro) {
   return erro instanceof TypeError ? 'Falha de comunicação. Verifique sua conexão e tente novamente.' : erro.message;
 }
 
-function mostrarAviso(texto) {
+function mostrarAviso(texto, tipo = 'sucesso') {
+  aviso.dataset.tipo = tipo;
   aviso.textContent = texto;
   aviso.hidden = false;
 }
@@ -57,12 +58,12 @@ function criarLinha(servico) {
   const linha = document.createElement('tr');
   for (const valor of [servico.nome, new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(servico.preco), `${servico.duracao} min`]) {
     const celula = document.createElement('td');
-    celula.className = 'px-6 py-5';
+    celula.className = 'data-cell';
     celula.textContent = valor;
     linha.append(celula);
   }
   const acoes = document.createElement('td');
-  acoes.className = 'px-6 py-5';
+  acoes.className = 'data-cell';
   const botoes = document.createElement('div');
   botoes.className = 'flex flex-wrap gap-2';
   const editar = document.createElement('button');
@@ -72,7 +73,7 @@ function criarLinha(servico) {
   editar.addEventListener('click', async () => {
     editar.disabled = true;
     try { abrirFormulario(await requisitar(`/${servico.id}`)); }
-    catch (erro) { mostrarAviso(mensagemErro(erro)); }
+    catch (erro) { mostrarAviso(mensagemErro(erro), 'erro'); }
     finally { editar.disabled = false; }
   });
   const excluir = document.createElement('button');

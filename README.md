@@ -1,41 +1,120 @@
-﻿# BarberTime
+# BarberTime
 
-Projeto acadêmico de quatro estudantes do 3º semestre de Análise e Desenvolvimento de Sistemas. A aplicação usa o nome visual BarberOS e organiza a gestão interna de uma barbearia.
+## Sobre o projeto
 
-## O que já existe
-
-- Estrutura MVC com Node.js, Express, EJS e JavaScript.
-- MySQL com os models Sequelize Barbeiro, Servico e Agendamento e seus relacionamentos.
-- Conexão automática com MySQL antes de iniciar o servidor, sem criar tabelas automaticamente.
-- API REST de barbeiros em `/api/barbeiros`, com listagem, consulta por ID, cadastro, edição e exclusão.
-- Página `/barbeiros`, com formulário de cadastro e edição, confirmação de exclusão e atualização da lista por Fetch API.
-- Interface escura e responsiva com Tailwind CSS v4. A página inicial direciona para Barbeiros.
-
-Barbeiros com agendamentos vinculados não podem ser excluídos. Dashboard, serviços, agendamentos e autenticação ainda não estão disponíveis na interface.
-
-## Instalação e execução
-
-Requer Node.js 20 ou superior, npm e MySQL disponível.
-
-```sh
-npm install
-```
-
-Copie `.env.example` para `.env` e configure `PORT` e as variáveis `DB_*` conforme seu banco local. O banco deve ser preparado com `banco.sql` pelo MySQL Workbench; os models não criam as tabelas. Confira se `DB_NAME` corresponde ao banco criado pelo SQL.
-
-```sh
-npm run build:css
-npm run dev
-```
-
-Abra `http://localhost:3000/barbeiros`, usando a porta configurada no `.env`. Use Adicionar barbeiro para cadastrar e os botões da lista para editar ou excluir. Em outro terminal, `npm run watch:css` recompila o CSS durante alterações. Para iniciar sem nodemon, use `npm start`.
-
-O servidor só fica disponível após validar a conexão com MySQL. Se a conexão falhar, confira as variáveis do `.env` e o serviço MySQL.
+O BarberTime é um projeto acadêmico do terceiro semestre de Análise e Desenvolvimento de Sistemas. O sistema, chamado BarberOS na interface, ajuda no gerenciamento interno de uma barbearia.
 
 ## Integrantes
 
 - Matheus Vendramini
 - Abner Wesley
 - Fernando Witsel
-- Cristhian Ivo
+- Christian Ivo
 - Kawan Gonçalves
+
+## Funcionalidades
+
+A interface permite cadastrar, consultar, editar e excluir barbeiros e serviços. As páginas são integradas à API REST.
+
+A API também permite gerenciar agendamentos e consultar seus dados junto aos de barbeiros e serviços. Ela valida os dados recebidos, impede conflitos de horário para o mesmo barbeiro e protege os relacionamentos entre os registros. Serviços vinculados a agendamentos não podem ter sua duração alterada.
+
+O gerenciamento de agendamentos está disponível pela API.
+
+## Tecnologias utilizadas
+
+- HTML e JavaScript
+- Node.js e Express
+- EJS
+- Tailwind CSS
+- Sequelize
+- MySQL
+
+## Banco de dados
+
+O banco `barberos` possui três tabelas: `barbeiros`, `servicos` e `agendamentos`. Um barbeiro pode ter vários agendamentos, e um serviço pode estar associado a vários agendamentos. Cada agendamento pertence a um barbeiro e a um serviço.
+
+O arquivo `banco.sql` cria o banco e as tabelas, insere dados iniciais e apresenta uma consulta com JOIN.
+
+## Como executar
+
+É necessário ter Git, Node.js 20 ou superior, npm e MySQL instalados.
+
+1. Clone o repositório e acesse a pasta:
+
+   ```sh
+   git clone https://github.com/vpsfpss/BarberTime.git
+   cd BarberTime
+   ```
+
+2. Instale as dependências:
+
+   ```sh
+   npm install
+   ```
+
+3. Inicie o MySQL e execute o arquivo `banco.sql` usando o MySQL Workbench ou o cliente de linha de comando. O usuário do MySQL precisa ter permissão para criar o banco e as tabelas. O script também insere dados de exemplo; use uma instalação nova para evitar alterar dados existentes.
+
+4. Crie um arquivo `.env` na raiz a partir do `.env.example`. Configure `PORT`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` conforme seu ambiente. O nome padrão do banco é `barberos`.
+
+5. Compile o CSS e inicie o servidor:
+
+   ```sh
+   npm run build:css
+   npm start
+   ```
+
+Acesse `http://localhost:3000/barbeiros` ou `http://localhost:3000/servicos`, ajustando a porta caso tenha alterado `PORT`. O servidor verifica a conexão com o MySQL antes de iniciar.
+
+Durante o desenvolvimento, `npm run dev` inicia o servidor com nodemon e `npm run watch:css` acompanha alterações no CSS.
+
+## API REST
+
+### Barbeiros
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| GET | `/api/barbeiros` | Lista os barbeiros. |
+| GET | `/api/barbeiros/:id` | Consulta um barbeiro. |
+| POST | `/api/barbeiros` | Cadastra um barbeiro. |
+| PUT | `/api/barbeiros/:id` | Atualiza um barbeiro. |
+| DELETE | `/api/barbeiros/:id` | Exclui um barbeiro. |
+
+### Serviços
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| GET | `/api/servicos` | Lista os serviços. |
+| GET | `/api/servicos/:id` | Consulta um serviço. |
+| POST | `/api/servicos` | Cadastra um serviço. |
+| PUT | `/api/servicos/:id` | Atualiza um serviço. |
+| DELETE | `/api/servicos/:id` | Exclui um serviço. |
+
+### Agendamentos
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| GET | `/api/agendamentos` | Lista os agendamentos. |
+| GET | `/api/agendamentos/detalhados` | Lista agendamentos com dados dos barbeiros e serviços usando JOIN. |
+| GET | `/api/agendamentos/:id` | Consulta um agendamento. |
+| POST | `/api/agendamentos` | Cadastra um agendamento. |
+| PUT | `/api/agendamentos/:id` | Atualiza um agendamento. |
+| DELETE | `/api/agendamentos/:id` | Exclui um agendamento. |
+
+A rota `GET /api/health` informa o estado da aplicação.
+
+## Estrutura do projeto
+
+```text
+src/
+  config/       Configuração da conexão com o banco
+  controllers/  Tratamento das requisições e regras da aplicação
+  models/       Modelos e relacionamentos do Sequelize
+  routes/       Rotas das páginas e da API
+  styles/       Arquivo de entrada do Tailwind CSS
+  views/        Páginas EJS
+  server.js     Inicialização do servidor
+public/         Arquivos públicos, incluindo JavaScript e CSS
+banco.sql       Criação do banco e dados iniciais
+```
+
+Na organização MVC, os models representam os dados, as views apresentam as páginas e os controllers tratam as requisições e regras do sistema.
