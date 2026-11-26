@@ -1,0 +1,9 @@
+<dialog id="modal-excluir" aria-labelledby="titulo-excluir" class="app-dialog">
+  <h2 id="titulo-excluir" class="dialog-title">Excluir <%= tipo %></h2>
+  <p class="mt-4 muted">Deseja excluir <strong id="nome-excluir"></strong>? Esta ação não pode ser desfeita.</p>
+  <p id="erro-excluir" role="alert" class="field-error" hidden></p>
+  <div class="dialog-actions">
+    <button type="button" id="cancelar-exclusao" class="button-secondary">Cancelar</button>
+    <button type="button" id="confirmar-exclusao" class="button-danger">Excluir <%= tipo %></button>
+  </div>
+</dialog>

@@ -9,7 +9,12 @@ const cancelar = document.querySelector('#cancelar');
 const erroFormulario = document.querySelector('#erro-formulario');
 const aviso = document.querySelector('#aviso');
 const tentarContainer = document.querySelector('#tentar-container');
+const modalExcluir = document.querySelector('#modal-excluir');
+const erroExcluir = document.querySelector('#erro-excluir');
+const cancelarExclusao = document.querySelector('#cancelar-exclusao');
+const confirmarExclusao = document.querySelector('#confirmar-exclusao');
 let idEdicao = null;
+let idExclusao = null;
 let enviando = false;
 
 async function requisitar(caminho = '', opcoes = {}) {
@@ -31,6 +36,8 @@ function mostrarAviso(texto, tipo = 'sucesso') {
 function abrirFormulario(barbeiro = null) {
   idEdicao = barbeiro ? barbeiro.id : null;
   formulario.reset();
+  nome.setCustomValidity('');
+  especialidade.setCustomValidity('');
   nome.value = barbeiro ? barbeiro.nome : '';
   especialidade.value = barbeiro ? barbeiro.especialidade : '';
   erroFormulario.hidden = true;
@@ -41,7 +48,7 @@ function abrirFormulario(barbeiro = null) {
 
 function criarItem(barbeiro) {
   const item = document.createElement('li');
-  item.className = 'flex flex-col gap-5 px-4 py-4 sm:px-6 sm:flex-row sm:items-center sm:justify-between';
+  item.className = 'flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between';
   const informacoes = document.createElement('div');
   informacoes.className = 'min-w-0 flex-1';
   const titulo = document.createElement('h3');
@@ -52,7 +59,7 @@ function criarItem(barbeiro) {
   detalhe.textContent = barbeiro.especialidade;
   informacoes.append(titulo, detalhe);
   const acoes = document.createElement('div');
-  acoes.className = 'flex shrink-0 flex-wrap gap-2';
+  acoes.className = 'record-actions';
   const editar = document.createElement('button');
   editar.className = 'button-secondary';
   editar.textContent = 'Editar';
@@ -62,18 +69,12 @@ function criarItem(barbeiro) {
   excluir.className = 'button-danger';
   excluir.textContent = 'Excluir';
   excluir.setAttribute('aria-label', `Excluir ${barbeiro.nome}`);
-  excluir.addEventListener('click', async () => {
-    if (!confirm(`Excluir o barbeiro ${barbeiro.nome}? Esta ação não pode ser desfeita.`)) return;
-    editar.disabled = excluir.disabled = true;
-    try {
-      await requisitar(`/${barbeiro.id}`, { method: 'DELETE' });
-      mostrarAviso('Barbeiro excluído com sucesso.');
-      await carregar();
-    } catch (erro) {
-      mostrarAviso(erro instanceof TypeError ? 'Falha de comunicação. Verifique sua conexão e tente novamente.' : erro.message, 'erro');
-    } finally {
-      editar.disabled = excluir.disabled = false;
-    }
+  excluir.addEventListener('click', () => {
+    idExclusao = barbeiro.id;
+    document.querySelector('#nome-excluir').textContent = barbeiro.nome;
+    erroExcluir.hidden = true;
+    modalExcluir.showModal();
+    cancelarExclusao.focus();
   });
   acoes.append(editar, excluir);
   item.append(informacoes, acoes);
@@ -81,6 +82,7 @@ function criarItem(barbeiro) {
 }
 
 async function carregar() {
+  delete estado.dataset.tipo;
   estado.hidden = false;
   estado.textContent = 'Carregando barbeiros…';
   tentarContainer.hidden = true;
@@ -93,6 +95,7 @@ async function carregar() {
     estado.textContent = 'Nenhum barbeiro cadastrado. Adicione o primeiro profissional da equipe.';
     document.querySelector('#contador').textContent = `${barbeiros.length} cadastrado(s)`;
   } catch (erro) {
+    estado.dataset.tipo = 'erro';
     estado.textContent = 'Não foi possível carregar os barbeiros. Verifique sua conexão e tente novamente.';
     tentarContainer.hidden = false;
   }
@@ -130,6 +133,29 @@ formulario.addEventListener('submit', async (evento) => {
 [nome, especialidade].forEach(campo => campo.addEventListener('input', () => campo.setCustomValidity('')));
 modal.addEventListener('cancel', evento => { if (enviando) evento.preventDefault(); });
 cancelar.addEventListener('click', () => modal.close());
+cancelarExclusao.addEventListener('click', () => modalExcluir.close());
+modalExcluir.addEventListener('cancel', evento => {
+  if (confirmarExclusao.disabled) evento.preventDefault();
+});
+confirmarExclusao.addEventListener('click', async () => {
+  confirmarExclusao.disabled = cancelarExclusao.disabled = true;
+  confirmarExclusao.textContent = 'Excluindo…';
+  erroExcluir.hidden = true;
+  try {
+    await requisitar(`/${idExclusao}`, { method: 'DELETE' });
+    modalExcluir.close();
+    mostrarAviso('Barbeiro excluído com sucesso.');
+    await carregar();
+    document.querySelector('#adicionar').focus();
+  } catch (erro) {
+    erroExcluir.textContent = erro instanceof TypeError ? 'Falha de comunicação. Verifique sua conexão e tente novamente.' : erro.message;
+    erroExcluir.hidden = false;
+  } finally {
+    confirmarExclusao.disabled = cancelarExclusao.disabled = false;
+    confirmarExclusao.textContent = 'Excluir barbeiro';
+    if (modalExcluir.open) confirmarExclusao.focus();
+  }
+});
 document.querySelector('#adicionar').addEventListener('click', () => abrirFormulario());
 document.querySelector('#tentar').addEventListener('click', carregar);
 carregar();
