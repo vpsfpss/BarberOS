@@ -18,7 +18,7 @@ let idExclusao = null;
 let enviando = false;
 
 async function requisitar(caminho = '', opcoes = {}) {
-  const resposta = await fetch(`/api/barbeiros${caminho}`, opcoes);
+  const resposta = await fetchInterno(`/api/barbeiros${caminho}`, opcoes);
   if (!resposta.ok) {
     if (resposta.status === 409) throw new Error('Este barbeiro possui agendamentos e não pode ser excluído.');
     const dados = await resposta.json().catch(() => ({}));

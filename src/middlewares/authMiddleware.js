@@ -3,11 +3,13 @@ function sessaoValida(req) {
 }
 
 function exigirAuthPagina(req, res, next) {
+  res.set('Cache-Control', 'no-store');
   if (!sessaoValida(req)) return res.redirect('/login');
   next();
 }
 
 function exigirAuthApi(req, res, next) {
+  res.set('Cache-Control', 'no-store');
   if (!sessaoValida(req)) return res.status(401).json({ erro: 'Autenticação necessária.' });
   next();
 }
@@ -34,4 +36,4 @@ function protegerEscritas(req, res, next) {
   next();
 }
 
-module.exports = { exigirAuthPagina, exigirAuthApi, protegerEscritas };
+module.exports = { sessaoValida, exigirAuthPagina, exigirAuthApi, protegerEscritas };

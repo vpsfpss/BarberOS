@@ -8,17 +8,16 @@ const barbeiroRoutes = require('./routes/barbeiroRoutes');
 const servicoRoutes = require('./routes/servicoRoutes');
 const agendamentoRoutes = require('./routes/agendamentoRoutes');
 const authRoutes = require('./routes/authRoutes');
-const { protegerEscritas } = require('./middlewares/authMiddleware');
+const { exigirAuthApi, protegerEscritas } = require('./middlewares/authMiddleware');
 const { credenciais, nomeCookie, duracaoSessao, opcoesCookie } = require('./config/auth');
 const database = require('./config/database');
 require('./models');
 
 const app = express();
 const port = process.env.PORT || 3000;
+const lerCorpo = [express.json(), express.urlencoded({ extended: true })];
 
 app.use(protegerEscritas);
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 if (credenciais) {
@@ -35,10 +34,10 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 app.use(routes);
-app.use('/api/auth', authRoutes);
-app.use('/api/barbeiros', barbeiroRoutes);
-app.use('/api/servicos', servicoRoutes);
-app.use('/api/agendamentos', agendamentoRoutes);
+app.use('/api/auth', lerCorpo, authRoutes);
+app.use('/api/barbeiros', exigirAuthApi, lerCorpo, barbeiroRoutes);
+app.use('/api/servicos', exigirAuthApi, lerCorpo, servicoRoutes);
+app.use('/api/agendamentos', exigirAuthApi, lerCorpo, agendamentoRoutes);
 
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {

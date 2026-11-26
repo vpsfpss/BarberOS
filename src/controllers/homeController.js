@@ -1,8 +1,15 @@
+const { sessaoValida } = require('../middlewares/authMiddleware');
+
+const paginaInicial = '/barbeiros';
+
 exports.index = (req, res) => {
-  res.redirect('/barbeiros');
+  res.set('Cache-Control', 'no-store');
+  res.redirect(sessaoValida(req) ? paginaInicial : '/login');
 };
 
 exports.login = (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (sessaoValida(req)) return res.redirect(paginaInicial);
   res.render('login', { title: 'Login | BarberOS' });
 };
 

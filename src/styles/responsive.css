@@ -9,6 +9,8 @@
       inset-inline-end: 72px;
     }
     .menu-compacto .theme-toggle { top: 8px; inset-inline-end: 16px; }
+    .menu-compacto .sidebar-footer { text-align: end; }
+    .menu-compacto .logout-button .theme-tooltip { top: auto; bottom: 100%; }
   }
   @media (max-width: 479px) {
     .data-table { table-layout: fixed; }
@@ -25,7 +27,7 @@
   @media (min-width: 768px) {
     .sidebar-top .theme-toggle { display: none; }
     .app-shell { display: grid; grid-template: 80px 1fr / auto minmax(0, 1fr); }
-    .sidebar { grid-row: 1 / -1; width: 200px; border-right: 1px solid var(--border); border-bottom: 0; }
+    .sidebar { display: flex; flex-direction: column; grid-row: 1 / -1; width: 200px; border-right: 1px solid var(--border); border-bottom: 0; }
     .menu-compacto.sidebar { width: 80px; }
     .menu-compacto .app-menu { justify-items: center; padding-inline: 0; }
     .menu-compacto .app-menu a { width: 48px; justify-content: center; padding-inline: 0; }
@@ -43,6 +45,18 @@
       pointer-events: none;
     }
     .menu-compacto .app-menu a:is(:hover, :focus-visible) span { visibility: visible; }
+    .menu-compacto .logout-button .theme-tooltip { top: auto; inset-inline: 100% auto; }
+    .menu-compacto .logout-error:not(:empty) {
+      position: absolute;
+      z-index: 2;
+      bottom: 100%;
+      inset-inline-start: 8px;
+      width: 190px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--control-radius);
+      background: var(--surface);
+    }
     .workspace-header {
       display: flex;
       align-items: center;
