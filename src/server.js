@@ -9,9 +9,8 @@ const servicoRoutes = require('./routes/servicoRoutes');
 const agendamentoRoutes = require('./routes/agendamentoRoutes');
 const authRoutes = require('./routes/authRoutes');
 const { exigirAuthApi, protegerEscritas } = require('./middlewares/authMiddleware');
-const { credenciais, nomeCookie, duracaoSessao, opcoesCookie } = require('./config/auth');
+const { segredoSessao, nomeCookie, duracaoSessao, opcoesCookie } = require('./config/auth');
 const database = require('./config/database');
-require('./models');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -20,10 +19,10 @@ const lerCorpo = [express.json(), express.urlencoded({ extended: true })];
 app.use(protegerEscritas);
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-if (credenciais) {
+if (segredoSessao) {
   app.use(session({
     name: nomeCookie,
-    secret: credenciais.segredo,
+    secret: segredoSessao,
     saveUninitialized: false,
     resave: false,
     cookie: { ...opcoesCookie, secure: 'auto', maxAge: duracaoSessao }
