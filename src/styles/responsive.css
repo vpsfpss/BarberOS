@@ -1,0 +1,68 @@
+@layer components {
+  @media (max-width: 767px) {
+    .brand { width: min(100%, 176px); }
+    .menu-compacto .app-menu { display: none; }
+    .sidebar-top { position: relative; }
+    .sidebar-top .theme-toggle {
+      position: absolute;
+      top: 14px;
+      inset-inline-end: 72px;
+    }
+    .menu-compacto .theme-toggle { top: 8px; inset-inline-end: 16px; }
+  }
+  @media (max-width: 479px) {
+    .data-table { table-layout: fixed; }
+    .data-table th:nth-child(2) { width: 72px; }
+    .data-table th:nth-child(3) { width: 72px; white-space: nowrap; }
+    .data-table th:last-child { width: 88px; }
+    .data-table th, .data-cell { padding-inline: 4px; }
+    .data-cell .record-actions button { width: 100%; padding-inline: 8px; }
+  }
+  @media (min-width: 640px) {
+    .app-dialog { padding: 32px; }
+    .dialog-actions { flex-direction: row; justify-content: flex-end; }
+  }
+  @media (min-width: 768px) {
+    .sidebar-top .theme-toggle { display: none; }
+    .app-shell { display: grid; grid-template: 80px 1fr / auto minmax(0, 1fr); }
+    .sidebar { grid-row: 1 / -1; width: 200px; border-right: 1px solid var(--border); border-bottom: 0; }
+    .menu-compacto.sidebar { width: 80px; }
+    .menu-compacto .app-menu { justify-items: center; padding-inline: 0; }
+    .menu-compacto .app-menu a { width: 48px; justify-content: center; padding-inline: 0; }
+    .menu-compacto .app-menu span {
+      position: absolute;
+      z-index: 1;
+      left: 100%;
+      padding: 4px 8px;
+      border-radius: var(--control-radius);
+      background: var(--text);
+      color: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .menu-compacto .app-menu a:is(:hover, :focus-visible) span { visibility: visible; }
+    .workspace-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 32px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .workspace { padding: 32px; }
+    .page-heading { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+    .page-heading .button-primary { flex: none; }
+    .data-table th, .data-cell { padding: 16px; }
+  }
+  @media (min-width: 1024px) {
+    .sidebar { width: 248px; }
+    .workspace-header { padding-inline: 36px; }
+    .workspace { padding-inline: clamp(40px, 5.56vw, 80px); }
+  }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .sidebar { transition: width 180ms ease; }
+  }
+}

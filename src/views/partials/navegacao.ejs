@@ -16,6 +16,7 @@
         <path d="M9 4v16m4-11 3 3-3 3"/>
       </svg>
     </button>
+    <%- include('alternar-tema') %>
   </div>
   <nav id="app-menu" class="app-menu" aria-label="Navegação principal">
     <p class="app-menu-title" aria-hidden="true">NAVEGAÇÃO</p>
@@ -30,4 +31,7 @@
     <% } %>
   </nav>
 </aside>
-<div class="workspace-header">Área de trabalho</div>
+<div class="workspace-header">
+  <span>Área de trabalho</span>
+  <%- include('alternar-tema') %>
+</div>
