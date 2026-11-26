@@ -1,0 +1,69 @@
+@layer components {
+  .login-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 24px 16px;
+  }
+
+  .login-shell { width: min(100%, 496px); }
+
+  .login-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .login-brand { width: min(176px, 100%); }
+  .login-brand img { width: 100%; height: auto; }
+  .login-logo-dark, [data-theme="dark"] .login-logo-light { display: none; }
+  [data-theme="dark"] .login-logo-dark { display: block; }
+  .login-header .theme-toggle { background: transparent; }
+  .login-header .theme-toggle:hover { background: var(--surface); }
+
+  .login-panel {
+    padding: clamp(20px, 5vw, 32px);
+    border: 1px solid var(--border);
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+  }
+
+  .login-panel h1 { font-size: 28px; line-height: 1.2; font-weight: 700; }
+  .login-form { display: grid; gap: 20px; margin-top: 24px; }
+  .login-form label { display: block; font-size: 14px; font-weight: 600; }
+  .login-password { position: relative; }
+  .login-password .field { margin-top: 0; padding-inline-end: 52px; }
+  .login-form label + .login-password { margin-top: 8px; }
+  .login-password .field::-ms-reveal { display: none; }
+
+  .login-password-toggle {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 1px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    border-radius: var(--control-radius);
+    color: var(--text-muted);
+  }
+
+  .login-password-toggle:hover { background: var(--background); color: var(--text); }
+  .login-password-toggle:focus-visible { outline-offset: -3px; }
+  .login-password-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .login-panel .feedback:empty { position: absolute; margin: 0; padding: 0; border: 0; }
+  .login-loading-label { display: none; }
+  .login-form[aria-busy="true"] .login-submit-label { display: none; }
+  .login-form[aria-busy="true"] .login-loading-label { display: inline; }
+}

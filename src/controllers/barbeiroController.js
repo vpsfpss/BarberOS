@@ -67,6 +67,9 @@ exports.excluir = async (req, res) => {
     return res.status(204).end();
   } catch (erro) {
     if (erro instanceof ForeignKeyConstraintError) {
+      if (erro.index === 'fk_usuarios_barbeiro') {
+        return res.status(409).json({ erro: 'Barbeiro possui uma conta de acesso vinculada.' });
+      }
       return res.status(409).json({ erro: 'Barbeiro possui agendamentos vinculados.' });
     }
     return res.status(500).json({ erro: 'Erro interno do servidor.' });

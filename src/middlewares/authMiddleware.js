@@ -1,14 +1,32 @@
-function sessaoValida(req) {
-  return Boolean(req.session?.usuario && req.session.expiraEm > Date.now());
+const { Usuario } = require('../models');
+
+async function obterUsuarioAutenticado(req) {
+  const sessao = req.session;
+  if (!Number.isInteger(sessao?.usuarioId) || !(sessao.expiraEm > Date.now())) return null;
+
+  const usuario = await Usuario.findOne({
+    attributes: ['id', 'usuario', 'cargo', 'barbeiro_id'],
+    where: { id: sessao.usuarioId, ativo: true },
+  });
+  if (usuario) return usuario;
+
+  await new Promise((resolve, reject) => {
+    sessao.destroy(erro => erro ? reject(erro) : resolve());
+  });
+  return null;
 }
 
-function exigirAuthPagina(req, res, next) {
-  if (!sessaoValida(req)) return res.redirect('/login');
+async function exigirAuthPagina(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  req.usuarioAutenticado = await obterUsuarioAutenticado(req);
+  if (!req.usuarioAutenticado) return res.redirect('/login');
   next();
 }
 
-function exigirAuthApi(req, res, next) {
-  if (!sessaoValida(req)) return res.status(401).json({ erro: 'Autenticação necessária.' });
+async function exigirAuthApi(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  req.usuarioAutenticado = await obterUsuarioAutenticado(req);
+  if (!req.usuarioAutenticado) return res.status(401).json({ erro: 'Autenticação necessária.' });
   next();
 }
 
@@ -34,4 +52,4 @@ function protegerEscritas(req, res, next) {
   next();
 }
 
-module.exports = { exigirAuthPagina, exigirAuthApi, protegerEscritas };
+module.exports = { obterUsuarioAutenticado, exigirAuthPagina, exigirAuthApi, protegerEscritas };

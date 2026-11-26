@@ -21,7 +21,7 @@ let enviando = false;
 let excluindo = false;
 
 async function requisitar(caminho = '', opcoes = {}) {
-  const resposta = await fetch(`/api/servicos${caminho}`, opcoes);
+  const resposta = await fetchInterno(`/api/servicos${caminho}`, opcoes);
   if (!resposta.ok) {
     const dados = await resposta.json().catch(() => ({}));
     throw new Error(dados.erro || 'Não foi possível concluir a operação. Tente novamente.');

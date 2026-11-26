@@ -1,5 +1,7 @@
 const sidebar = document.querySelector('.sidebar');
 const botaoMenu = sidebar.querySelector('.menu-toggle');
+const botaoSair = sidebar.querySelector('.logout-button');
+const erroSair = sidebar.querySelector('.logout-error');
 const compacto = window.matchMedia('(max-width: 767px)');
 let aberto;
 
@@ -30,3 +32,24 @@ sidebar.addEventListener('keydown', evento => {
 
 compacto.addEventListener('change', ajustarLargura);
 ajustarLargura();
+
+botaoSair.addEventListener('click', async () => {
+  if (botaoSair.disabled) return;
+  botaoSair.disabled = true;
+  erroSair.textContent = '';
+
+  try {
+    const resposta = await fetch('/api/auth/logout', { method: 'POST', signal: AbortSignal.timeout(12000) });
+    if (resposta.status === 204) {
+      window.location.replace('/login');
+      return;
+    }
+  } catch {
+    // Uma falha de comunicação não confirma o encerramento da sessão.
+  }
+
+  erroSair.textContent = 'Não foi possível sair. Tente novamente.';
+  botaoSair.disabled = false;
+  if (document.activeElement === document.body) botaoSair.focus();
+});
+botaoSair.hidden = false;

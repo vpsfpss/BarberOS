@@ -107,4 +107,19 @@
     pointer-events: none;
   }
   .theme-toggle:is(:hover, :focus-visible) .theme-tooltip { visibility: visible; }
+
+  .sidebar-footer { position: relative; margin-top: auto; padding: 8px 16px 12px; }
+  .sidebar .logout-button {
+    position: relative;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 12px;
+    color: var(--text-muted);
+    border-color: transparent;
+  }
+  .menu-compacto .logout-button { justify-content: center; width: 48px; padding: 0; }
+  .menu-compacto .logout-label { display: none; }
+  .menu-compacto .logout-button:is(:hover, :focus-visible) .theme-tooltip { visibility: visible; }
+  .logout-error { color: var(--error); font-size: 14px; }
+  .logout-error:not(:empty) { margin-top: 8px; }
 }
