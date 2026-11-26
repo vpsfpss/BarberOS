@@ -45,11 +45,6 @@
       <div class="dialog-actions"><button type="button" id="cancelar" class="button-secondary">Cancelar</button><button id="salvar" class="button-primary">Salvar serviço</button></div>
     </form>
   </dialog>
-  <dialog id="modal-excluir" aria-labelledby="titulo-excluir" class="app-dialog">
-    <h2 id="titulo-excluir" class="dialog-title">Excluir serviço</h2>
-    <p class="mt-4 muted">Deseja excluir <strong id="nome-excluir"></strong>?</p>
-    <p id="erro-excluir" role="alert" class="field-error" hidden></p>
-    <div class="dialog-actions"><button type="button" id="cancelar-exclusao" class="button-secondary">Cancelar</button><button type="button" id="confirmar-exclusao" class="button-danger">Excluir serviço</button></div>
-  </dialog>
+  <%- include('partials/excluir', { tipo: 'serviço' }) %>
 </body>
 </html>

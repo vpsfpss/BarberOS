@@ -65,7 +65,7 @@ function criarLinha(servico) {
   const acoes = document.createElement('td');
   acoes.className = 'data-cell';
   const botoes = document.createElement('div');
-  botoes.className = 'flex flex-wrap gap-2';
+  botoes.className = 'record-actions';
   const editar = document.createElement('button');
   editar.className = 'button-secondary';
   editar.textContent = 'Editar';
@@ -94,6 +94,7 @@ function criarLinha(servico) {
 }
 
 async function carregar() {
+  delete estado.dataset.tipo;
   estado.hidden = false;
   estado.textContent = 'Carregando serviços…';
   tentarContainer.hidden = true;
@@ -108,6 +109,7 @@ async function carregar() {
     estado.textContent = 'Nenhum serviço cadastrado. Adicione o primeiro serviço.';
     document.querySelector('#contador').textContent = `${servicos.length} cadastrado(s)`;
   } catch (erro) {
+    estado.dataset.tipo = 'erro';
     estado.textContent = 'Não foi possível carregar os serviços. Verifique sua conexão e tente novamente.';
     tentarContainer.hidden = false;
   }
