@@ -21,7 +21,12 @@
           <h1 class="page-title">Agendamentos</h1>
           <p class="page-description">Consulte os horários agendados com a equipe.</p>
         </div>
+        <button id="adicionar" type="button" class="button-primary" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Novo agendamento
+        </button>
       </header>
+      <p id="aviso" role="status" class="feedback" hidden></p>
       <section aria-labelledby="titulo-lista" class="panel">
         <div class="panel-heading">
           <h2 id="titulo-lista" class="font-semibold">Atendimentos</h2>
@@ -47,5 +52,39 @@
       </section>
     </main>
   </div>
+  <dialog id="modal" aria-labelledby="titulo-modal" aria-describedby="descricao-modal" class="app-dialog">
+    <form id="formulario">
+      <h2 id="titulo-modal" class="dialog-title">Novo agendamento</h2>
+      <p id="descricao-modal" class="mt-2 text-sm muted">Todos os campos são obrigatórios.</p>
+      <fieldset id="campos" class="min-w-0">
+        <label for="cliente-nome" class="mt-6 block text-sm font-medium">Nome do cliente</label>
+        <input id="cliente-nome" name="cliente_nome" required maxlength="100" autocomplete="name" class="field" autofocus>
+        <label for="barbeiro" class="mt-5 block text-sm font-medium">Barbeiro</label>
+        <select id="barbeiro" name="barbeiro_id" required class="field" disabled>
+          <option value="">Selecione o barbeiro</option>
+        </select>
+        <label for="servico" class="mt-5 block text-sm font-medium">Serviço</label>
+        <select id="servico" name="servico_id" required class="field" disabled>
+          <option value="">Selecione o serviço</option>
+        </select>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label for="data" class="mt-5 block text-sm font-medium">Data</label>
+            <input id="data" name="data" type="date" min="1000-01-01" max="9999-12-31" required class="field">
+          </div>
+          <div class="min-w-0">
+            <label for="horario" class="mt-5 block text-sm font-medium">Horário</label>
+            <input id="horario" name="horario" type="time" required class="field">
+          </div>
+        </div>
+      </fieldset>
+      <p id="estado-formulario" role="status" class="mt-4 text-sm muted" hidden></p>
+      <p id="erro-formulario" role="alert" class="field-error" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancelar" type="button" class="button-secondary">Cancelar</button>
+        <button id="salvar" type="submit" class="button-primary" disabled>Salvar agendamento</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
