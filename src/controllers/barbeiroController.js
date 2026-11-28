@@ -1,5 +1,6 @@
 const { ForeignKeyConstraintError } = require('sequelize');
-const { Barbeiro, Agendamento } = require('../models');
+const { Barbeiro, Agendamento, Usuario } = require('../models');
+const database = require('../config/database');
 
 function idValido(id) {
   return /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) && Number(id) <= 2147483647;
@@ -45,10 +46,15 @@ exports.atualizar = async (req, res) => {
   if (!idValido(req.params.id)) return res.status(400).json({ erro: 'ID inválido.' });
   if (!dadosValidos(req.body)) return res.status(400).json({ erro: 'Nome e especialidade são obrigatórios e devem ter até 100 caracteres.' });
   try {
-    const barbeiro = await Barbeiro.findByPk(req.params.id);
-    if (!barbeiro) return res.status(404).json({ erro: 'Barbeiro não encontrado.' });
     const { nome, especialidade } = req.body;
-    await barbeiro.update({ nome: nome.trim(), especialidade: especialidade.trim() });
+    const barbeiro = await database.transaction(async transaction => {
+      const registro = await Barbeiro.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!registro) return null;
+      await registro.update({ nome: nome.trim(), especialidade: especialidade.trim() }, { transaction });
+      await Usuario.update({ nome: registro.nome }, { where: { barbeiro_id: registro.id }, transaction });
+      return registro;
+    });
+    if (!barbeiro) return res.status(404).json({ erro: 'Barbeiro não encontrado.' });
     return res.json(barbeiro);
   } catch (erro) {
     return res.status(500).json({ erro: 'Erro interno do servidor.' });

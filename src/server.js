@@ -3,13 +3,17 @@ require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
+const { ConnectionError, TimeoutError } = require('sequelize');
 const routes = require('./routes');
 const barbeiroRoutes = require('./routes/barbeiroRoutes');
 const servicoRoutes = require('./routes/servicoRoutes');
 const agendamentoRoutes = require('./routes/agendamentoRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const authRoutes = require('./routes/authRoutes');
-const { exigirAuthApi, protegerEscritas } = require('./middlewares/authMiddleware');
+const usuarioRoutes = require('./routes/usuarioRoutes');
+const {
+  exigirAuthApi, exigirAdminApi, permitirListaOuExigirAdmin, protegerEscritas,
+} = require('./middlewares/authMiddleware');
 const { segredoSessao, nomeCookie, duracaoSessao, opcoesCookie } = require('./config/auth');
 const database = require('./config/database');
 
@@ -35,12 +39,16 @@ app.set('views', path.join(__dirname, 'views'));
 
 app.use(routes);
 app.use('/api/auth', lerCorpo, authRoutes);
-app.use('/api/barbeiros', exigirAuthApi, lerCorpo, barbeiroRoutes);
-app.use('/api/servicos', exigirAuthApi, lerCorpo, servicoRoutes);
+app.use('/api/barbeiros', exigirAuthApi, permitirListaOuExigirAdmin, lerCorpo, barbeiroRoutes);
+app.use('/api/servicos', exigirAuthApi, permitirListaOuExigirAdmin, lerCorpo, servicoRoutes);
 app.use('/api/agendamentos', exigirAuthApi, lerCorpo, agendamentoRoutes);
 app.use('/api/dashboard', exigirAuthApi, dashboardRoutes);
+app.use('/api/usuarios', exigirAuthApi, exigirAdminApi, lerCorpo, usuarioRoutes);
 
 app.use((err, req, res, next) => {
+  if (err instanceof ConnectionError || err instanceof TimeoutError) {
+    return res.status(503).json({ erro: 'Banco de dados indisponível.' });
+  }
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({ erro: 'JSON inválido.' });
   }

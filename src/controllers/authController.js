@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const { randomBytes } = require('node:crypto');
 const { Usuario } = require('../models');
+const { versaoSessao } = require('../middlewares/authMiddleware');
 const { nomeCookie, duracaoSessao, opcoesCookie } = require('../config/auth');
 
 const tentativas = new Map();
@@ -37,6 +38,7 @@ async function login(req, res, next) {
   }
   tentativa.total++;
 
+  const versaoAntesDaConsulta = versaoSessao();
   let conta;
   try {
     conta = await Usuario.scope('paraLogin').findOne({ where: { usuario, ativo: true } });
@@ -45,13 +47,15 @@ async function login(req, res, next) {
   }
 
   const senhaValida = await bcrypt.compare(senha, conta?.senha_hash ?? hashDeComparacao);
-  if (!conta || !senhaValida) {
+  const versao = conta && versaoSessao(conta.id);
+  if (!conta || !senhaValida || versao > versaoAntesDaConsulta) {
     return res.status(401).json({ erro: 'Usuário ou senha inválidos.' });
   }
 
   req.session.regenerate(erro => {
     if (erro) return next(erro);
     req.session.usuarioId = conta.id;
+    req.session.versao = versao;
     req.session.expiraEm = Date.now() + duracaoSessao;
     req.session.save(erro => {
       if (erro) return next(erro);

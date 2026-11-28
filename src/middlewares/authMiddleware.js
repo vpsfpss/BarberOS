@@ -1,4 +1,14 @@
 const { Usuario } = require('../models');
+const versoesSessao = new Map();
+let ultimaVersao = 0;
+
+function versaoSessao(id) {
+  return id === undefined ? ultimaVersao : (versoesSessao.get(id) ?? 0);
+}
+
+function invalidarSessoes(id) {
+  versoesSessao.set(id, ++ultimaVersao);
+}
 
 async function obterUsuarioAutenticado(req) {
   const sessao = req.session;
@@ -8,7 +18,7 @@ async function obterUsuarioAutenticado(req) {
     attributes: ['id', 'usuario', 'cargo', 'barbeiro_id'],
     where: { id: sessao.usuarioId, ativo: true },
   });
-  if (usuario) return usuario;
+  if (usuario && sessao.versao === versaoSessao(usuario.id)) return usuario;
 
   await new Promise((resolve, reject) => {
     sessao.destroy(erro => erro ? reject(erro) : resolve());
@@ -20,6 +30,7 @@ async function exigirAuthPagina(req, res, next) {
   res.set('Cache-Control', 'no-store');
   req.usuarioAutenticado = await obterUsuarioAutenticado(req);
   if (!req.usuarioAutenticado) return res.redirect('/login');
+  res.locals.admin = req.usuarioAutenticado.cargo === 'admin';
   next();
 }
 
@@ -52,4 +63,24 @@ function protegerEscritas(req, res, next) {
   next();
 }
 
-module.exports = { obterUsuarioAutenticado, exigirAuthPagina, exigirAuthApi, protegerEscritas };
+function exigirAdminPagina(req, res, next) {
+  if (req.usuarioAutenticado.cargo !== 'admin') return res.redirect('/dashboard');
+  next();
+}
+
+function exigirAdminApi(req, res, next) {
+  if (req.usuarioAutenticado.cargo !== 'admin') {
+    return res.status(403).json({ erro: 'Acesso restrito a administradores.' });
+  }
+  next();
+}
+
+function permitirListaOuExigirAdmin(req, res, next) {
+  if (['GET', 'HEAD'].includes(req.method) && req.path === '/') return next();
+  return exigirAdminApi(req, res, next);
+}
+
+module.exports = {
+  obterUsuarioAutenticado, exigirAuthPagina, exigirAuthApi, protegerEscritas,
+  exigirAdminPagina, exigirAdminApi, permitirListaOuExigirAdmin, versaoSessao, invalidarSessoes,
+};

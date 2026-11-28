@@ -1,6 +1,6 @@
 <aside class="sidebar" aria-label="BarberOS">
   <div class="sidebar-top">
-    <a class="brand" href="/barbeiros">
+    <a class="brand" href="<%= admin ? '/barbeiros' : '/dashboard' %>">
       <img class="brand-logo brand-light" src="/img/logo-light.png" width="2172" height="724" alt="BarberOS">
       <img class="brand-logo brand-dark" src="/img/logo_dark.png" width="2172" height="724" alt="BarberOS">
       <img class="brand-icon brand-light" src="/img/logo-icon-light.png" width="1263" height="1246" alt="BarberOS">
@@ -22,10 +22,10 @@
     <p class="app-menu-title" aria-hidden="true">NAVEGAÇÃO</p>
     <% for (const item of [
       { path: '/dashboard', label: 'Dashboard', icon: 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z' },
-      { path: '/barbeiros', label: 'Barbeiros', icon: 'M5 20v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3 M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0' },
-      { path: '/servicos', label: 'Serviços', icon: 'M4 7h16v13H4z M8 7V4h8v3M4 12h16' },
+      { path: '/barbeiros', label: 'Barbeiros', admin: true, icon: 'M5 20v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3 M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0' },
+      { path: '/servicos', label: 'Serviços', admin: true, icon: 'M4 7h16v13H4z M8 7V4h8v3M4 12h16' },
       { path: '/agendamentos', label: 'Agendamentos', icon: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M8 3v4m8-4v4M4 10h16m-11 5h6' }
-    ]) { %>
+    ]) { if (item.admin && !admin) continue; %>
       <a href="<%= item.path %>" aria-label="<%= item.label %>"<% if (pagina === item.path) { %> aria-current="page"<% } %>>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= item.icon %>"/></svg>
         <span aria-hidden="true"><%= item.label %></span>
