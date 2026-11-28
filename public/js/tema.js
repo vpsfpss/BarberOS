@@ -18,6 +18,15 @@
   raiz.classList.toggle('menu-compacto',
     window.matchMedia('(max-width: 767px)').matches || raiz.dataset.menuDesktop === 'recolhido');
 
+  try {
+    const largura = Number(localStorage.getItem('barberos-sidebar-largura'));
+    if (Number.isInteger(largura) && largura >= 220 && largura <= 360) {
+      raiz.style.setProperty('--sidebar-largura', largura + 'px');
+    }
+  } catch {
+    // O CSS aplica a largura padrão.
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const botoes = document.querySelectorAll('.theme-toggle');
 

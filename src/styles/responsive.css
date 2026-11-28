@@ -9,8 +9,11 @@
       inset-inline-end: 72px;
     }
     .menu-compacto .sidebar-top .theme-toggle { top: 8px; inset-inline-end: 16px; }
-    .menu-compacto .sidebar-footer { text-align: end; }
-    .menu-compacto .logout-button .theme-tooltip { top: auto; bottom: 100%; }
+    .menu-compacto .perfil-menu, .menu-compacto .perfil-erro:not(:empty) {
+      top: calc(100% - 6px);
+      bottom: auto;
+      inset-inline: auto 16px;
+    }
   }
   @media (max-width: 479px) {
     .data-table { table-layout: fixed; }
@@ -45,17 +48,9 @@
       pointer-events: none;
     }
     .menu-compacto .app-menu a:is(:hover, :focus-visible) span { visibility: visible; }
-    .menu-compacto .logout-button .theme-tooltip { top: auto; inset-inline: 100% auto; }
-    .menu-compacto .logout-error:not(:empty) {
-      position: absolute;
-      z-index: 2;
-      bottom: 100%;
-      inset-inline-start: 8px;
-      width: 190px;
-      padding: 8px;
-      border: 1px solid var(--border);
-      border-radius: var(--control-radius);
-      background: var(--surface);
+    .menu-compacto .perfil-menu, .menu-compacto .perfil-erro:not(:empty) {
+      bottom: 12px;
+      inset-inline-start: calc(100% - 4px);
     }
     .workspace-header {
       display: flex;
@@ -72,11 +67,12 @@
     .data-table th, .data-cell { padding: 16px; }
   }
   @media (min-width: 1024px) {
-    .sidebar { width: 248px; }
+    .sidebar { position: relative; width: var(--sidebar-largura, 248px); }
+    :root:not(.menu-compacto) .sidebar-redimensionar { display: block; }
     .workspace-header { padding-inline: 36px; }
     .workspace { padding-inline: clamp(40px, 5.56vw, 80px); }
   }
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    .sidebar { transition: width 180ms ease; }
+    :root:not(.sidebar-redimensionando) .sidebar { transition: width 180ms ease; }
   }
 }

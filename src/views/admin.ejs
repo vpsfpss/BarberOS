@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title><%= title %></title>
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <%- include('partials/scripts-area') %>
+  <script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include('partials/navegacao', { pagina: '/admin' }) %>
+    <main class="workspace">
+      <header class="page-heading">
+        <div>
+          <h1 class="page-title">Painel administrativo</h1>
+          <p class="page-description">Gerencie as contas de acesso ao BarberOS.</p>
+        </div>
+        <button id="novo-usuario" type="button" class="button-primary" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Novo usuário
+        </button>
+      </header>
+      <p id="aviso-admin" role="status" class="feedback" hidden></p>
+      <dl class="dashboard-indicators admin-indicators" aria-label="Indicadores de contas">
+        <div class="dashboard-indicator"><dt>Total de usuários</dt><dd id="total-usuarios">—</dd></div>
+        <div class="dashboard-indicator"><dt>Contas ativas</dt><dd id="total-ativos">—</dd></div>
+        <div class="dashboard-indicator"><dt>Contas inativas</dt><dd id="total-inativos">—</dd></div>
+      </dl>
+      <section class="panel" aria-labelledby="titulo-lista">
+        <div class="panel-heading"><h2 id="titulo-lista" class="font-semibold">Usuários cadastrados</h2></div>
+        <div class="admin-filtros" role="search" aria-label="Filtrar usuários">
+          <label class="text-sm font-medium" for="pesquisa-usuario">Pesquisar
+            <input id="pesquisa-usuario" type="search" class="field" placeholder="Buscar usuário" aria-description="Pesquise por nome, nome de usuário ou barbeiro vinculado." disabled>
+          </label>
+          <label class="text-sm font-medium" for="filtro-status">Status
+            <select id="filtro-status" class="field" disabled>
+              <option value="">Todos</option><option value="ativo">Ativos</option><option value="inativo">Inativos</option>
+            </select>
+          </label>
+        </div>
+        <p id="estado-usuarios" class="list-state" role="status">Carregando usuários…</p>
+        <div class="px-6 pb-6 text-center" hidden><button type="button" id="recarregar-usuarios" class="button-secondary">Tentar novamente</button></div>
+        <table class="data-table admin-table" aria-labelledby="titulo-lista" hidden>
+          <thead>
+            <tr><th scope="col">Nome</th><th scope="col">Usuário</th><th scope="col">Cargo</th><th scope="col">Barbeiro vinculado</th><th scope="col">Status</th><th scope="col">Ações</th></tr>
+          </thead>
+          <tbody id="lista-usuarios" class="record-list"></tbody>
+        </table>
+      </section>
+      <noscript><p class="mt-6">Ative o JavaScript para gerenciar as contas.</p></noscript>
+    </main>
+  </div>
+
+  <dialog id="modal-usuario" class="app-dialog" aria-labelledby="titulo-usuario">
+    <form id="form-usuario">
+      <h2 id="titulo-usuario" class="dialog-title"></h2>
+      <p id="contexto-usuario" class="mt-2 text-sm muted"></p>
+      <fieldset id="escolher-barbeiro" class="mt-5" hidden disabled>
+        <label for="barbeiro-acesso" class="block text-sm font-medium">Barbeiro</label>
+        <select id="barbeiro-acesso" class="field" required></select>
+      </fieldset>
+      <p id="sem-barbeiros" class="mt-4" hidden><a class="dashboard-all-link m-0" href="/barbeiros">Ir para Barbeiros</a></p>
+      <fieldset id="editar-login" class="mt-4" hidden disabled>
+        <label for="login-acesso" class="block text-sm font-medium">Nome de usuário</label>
+        <input id="login-acesso" class="field" maxlength="50" autocomplete="off" required>
+      </fieldset>
+      <fieldset id="editar-senhas" hidden disabled>
+        <%- include('partials/senhas-acesso', { rotulo: 'Senha' }) %>
+      </fieldset>
+      <p id="erro-usuario" class="field-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancelar-usuario" type="button" class="button-secondary">Cancelar</button>
+        <button id="salvar-usuario" type="submit" class="button-primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

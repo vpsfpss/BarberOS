@@ -1,5 +1,9 @@
-const { ForeignKeyConstraintError } = require('sequelize');
-const { Barbeiro, Agendamento } = require('../models');
+const { ForeignKeyConstraintError, UniqueConstraintError } = require('sequelize');
+const { Barbeiro, Agendamento, Usuario } = require('../models');
+const database = require('../config/database');
+const {
+  nomeUsuario, camposPermitidos, credenciaisValidas, gerarHash, criarContaBarbeiro,
+} = require('../models/contaBarbeiro');
 
 function idValido(id) {
   return /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) && Number(id) <= 2147483647;
@@ -30,14 +34,28 @@ exports.consultar = async (req, res) => {
   }
 };
 
-exports.cadastrar = async (req, res) => {
+exports.cadastrar = async (req, res, next) => {
   if (!dadosValidos(req.body)) return res.status(400).json({ erro: 'Nome e especialidade são obrigatórios e devem ter até 100 caracteres.' });
+  const { nome, especialidade, acesso } = req.body;
+  if (acesso !== undefined && (!camposPermitidos(acesso, ['usuario', 'senha']) || !credenciaisValidas(acesso))) {
+    return res.status(400).json({ erro: 'Informe usuário de até 50 caracteres e senha de no mínimo 8 caracteres e até 72 bytes.' });
+  }
+  const dados = { nome: nome.trim(), especialidade: especialidade.trim() };
   try {
-    const { nome, especialidade } = req.body;
-    const barbeiro = await Barbeiro.create({ nome: nome.trim(), especialidade: especialidade.trim() });
+    if (acesso === undefined) return res.status(201).json(await Barbeiro.create(dados));
+
+    const hash = await gerarHash(acesso.senha);
+    const barbeiro = await database.transaction(async transaction => {
+      const criado = await Barbeiro.create(dados, { transaction });
+      await criarContaBarbeiro(criado, nomeUsuario(acesso.usuario), hash, transaction);
+      return criado;
+    });
     return res.status(201).json(barbeiro);
   } catch (erro) {
-    return res.status(500).json({ erro: 'Erro interno do servidor.' });
+    if (erro instanceof UniqueConstraintError) {
+      return res.status(409).json({ erro: 'Já existe uma conta com esse nome de usuário.' });
+    }
+    return next(erro);
   }
 };
 
@@ -45,10 +63,15 @@ exports.atualizar = async (req, res) => {
   if (!idValido(req.params.id)) return res.status(400).json({ erro: 'ID inválido.' });
   if (!dadosValidos(req.body)) return res.status(400).json({ erro: 'Nome e especialidade são obrigatórios e devem ter até 100 caracteres.' });
   try {
-    const barbeiro = await Barbeiro.findByPk(req.params.id);
-    if (!barbeiro) return res.status(404).json({ erro: 'Barbeiro não encontrado.' });
     const { nome, especialidade } = req.body;
-    await barbeiro.update({ nome: nome.trim(), especialidade: especialidade.trim() });
+    const barbeiro = await database.transaction(async transaction => {
+      const registro = await Barbeiro.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE });
+      if (!registro) return null;
+      await registro.update({ nome: nome.trim(), especialidade: especialidade.trim() }, { transaction });
+      await Usuario.update({ nome: registro.nome }, { where: { barbeiro_id: registro.id }, transaction });
+      return registro;
+    });
+    if (!barbeiro) return res.status(404).json({ erro: 'Barbeiro não encontrado.' });
     return res.json(barbeiro);
   } catch (erro) {
     return res.status(500).json({ erro: 'Erro interno do servidor.' });

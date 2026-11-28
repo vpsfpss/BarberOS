@@ -1,0 +1,53 @@
+@layer components {
+  .admin-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 25%);
+    gap: 12px;
+    padding: 16px;
+  }
+  .admin-table { table-layout: fixed; }
+  .admin-table th:last-child { width: 170px; }
+  .admin-cell-label { display: none; }
+  .admin-table .record-actions button { font-size: 13px; }
+  .status-acesso {
+    display: inline-block;
+    max-width: 100%;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--control-radius);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .status-acesso[data-ativo="true"] { color: var(--success); }
+  .acesso-barbeiro {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 1023px) {
+    .admin-table:not([hidden]), .admin-table tbody { display: block; }
+    .admin-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .admin-table tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      padding: 16px;
+    }
+    .admin-table td:first-child, .admin-table td:last-child { grid-column: 1 / -1; }
+    .admin-table .data-cell { padding: 0; }
+    .admin-cell-label { display: block; color: var(--text-muted); font-size: 12px; }
+  }
+  @media (max-width: 639px) {
+    .admin-indicators { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .admin-indicators .dashboard-indicator { padding: 10px; }
+    .admin-indicators dt { min-height: 3em; align-items: start; font-size: 12px; }
+    .admin-indicators dd { font-size: 24px; }
+  }
+}

@@ -9,5 +9,6 @@
 @import "./modals.css";
 @import "./login.css";
 @import "./responsive.css";
+@import "./admin.css";
 
 @source "../../public/js";

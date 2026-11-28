@@ -13,14 +13,21 @@ const modalExcluir = document.querySelector('#modal-excluir');
 const erroExcluir = document.querySelector('#erro-excluir');
 const cancelarExclusao = document.querySelector('#cancelar-exclusao');
 const confirmarExclusao = document.querySelector('#confirmar-exclusao');
+const adicionar = document.querySelector('#adicionar');
+const configurarAcesso = document.querySelector('#configurar-acesso');
+const criarAcesso = document.querySelector('#criar-acesso');
+const credenciaisBarbeiro = document.querySelector('#credenciais-barbeiro');
+const loginAcesso = document.querySelector('#login-acesso');
+const avisoAcessos = document.querySelector('#aviso-acessos');
+const { senha: senhaAcesso, limpar: limparSenhasAcesso, validar: validarSenhasAcesso } = configurarSenhas('acesso');
 let idEdicao = null;
 let idExclusao = null;
 let enviando = false;
+let origemFormulario;
 
 async function requisitar(caminho = '', opcoes = {}) {
   const resposta = await fetchInterno(`/api/barbeiros${caminho}`, opcoes);
   if (!resposta.ok) {
-    if (resposta.status === 409) throw new Error('Este barbeiro possui agendamentos e não pode ser excluído.');
     const dados = await resposta.json().catch(() => ({}));
     throw new Error(dados.erro || 'Não foi possível concluir a operação. Tente novamente.');
   }
@@ -33,9 +40,18 @@ function mostrarAviso(texto, tipo = 'sucesso') {
   aviso.hidden = false;
 }
 
-function abrirFormulario(barbeiro = null) {
+function atualizarCamposAcesso() {
+  credenciaisBarbeiro.hidden = credenciaisBarbeiro.disabled = configurarAcesso.hidden || !criarAcesso.checked;
+  if (credenciaisBarbeiro.disabled) limparSenhasAcesso();
+}
+
+function abrirFormulario(barbeiro = null, origem = adicionar) {
   idEdicao = barbeiro ? barbeiro.id : null;
+  origemFormulario = origem;
   formulario.reset();
+  loginAcesso.setCustomValidity('');
+  configurarAcesso.hidden = Boolean(barbeiro);
+  atualizarCamposAcesso();
   nome.setCustomValidity('');
   especialidade.setCustomValidity('');
   nome.value = barbeiro ? barbeiro.nome : '';
@@ -46,7 +62,7 @@ function abrirFormulario(barbeiro = null) {
   nome.focus();
 }
 
-function criarItem(barbeiro) {
+function criarItem(barbeiro, contas) {
   const item = document.createElement('li');
   item.className = 'flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between';
   const informacoes = document.createElement('div');
@@ -62,9 +78,10 @@ function criarItem(barbeiro) {
   acoes.className = 'record-actions';
   const editar = document.createElement('button');
   editar.className = 'button-secondary';
+  editar.dataset.editar = barbeiro.id;
   editar.textContent = 'Editar';
   editar.setAttribute('aria-label', `Editar ${barbeiro.nome}`);
-  editar.addEventListener('click', () => abrirFormulario(barbeiro));
+  editar.addEventListener('click', () => abrirFormulario(barbeiro, editar));
   const excluir = document.createElement('button');
   excluir.className = 'button-danger';
   excluir.textContent = 'Excluir';
@@ -76,6 +93,20 @@ function criarItem(barbeiro) {
     modalExcluir.showModal();
     cancelarExclusao.focus();
   });
+  if (contas) {
+    const conta = contas.get(barbeiro.id);
+    const status = document.createElement('span');
+    status.className = 'status-acesso mt-2';
+    status.dataset.ativo = String(conta?.ativo ?? false);
+    status.textContent = conta ? (conta.ativo ? 'Conta ativa' : 'Conta inativa') : 'Sem conta';
+    informacoes.append(status);
+    const acesso = document.createElement('a');
+    acesso.className = 'button-secondary';
+    acesso.href = `/admin?barbeiro=${barbeiro.id}`;
+    acesso.textContent = conta ? 'Gerenciar acesso' : 'Criar acesso';
+    acesso.setAttribute('aria-label', `${acesso.textContent} · ${barbeiro.nome}`);
+    acoes.append(acesso);
+  }
   acoes.append(editar, excluir);
   item.append(informacoes, acoes);
   return item;
@@ -86,11 +117,17 @@ async function carregar() {
   estado.hidden = false;
   estado.textContent = 'Carregando barbeiros…';
   tentarContainer.hidden = true;
+  avisoAcessos.hidden = true;
   lista.replaceChildren();
   document.querySelector('#contador').textContent = '';
   try {
-    const barbeiros = await requisitar();
-    lista.replaceChildren(...barbeiros.map(criarItem));
+    const [barbeiros, contas] = await Promise.all([
+      requisitar(),
+      fetchInterno('/api/usuarios').then(resposta => resposta.ok ? resposta.json() : null).catch(() => null),
+    ]);
+    const vinculadas = contas && new Map(contas.filter(conta => conta.barbeiro_id).map(conta => [conta.barbeiro_id, conta]));
+    avisoAcessos.hidden = Boolean(contas);
+    lista.replaceChildren(...barbeiros.map(barbeiro => criarItem(barbeiro, vinculadas)));
     estado.hidden = barbeiros.length > 0;
     estado.textContent = 'Nenhum barbeiro cadastrado. Adicione o primeiro profissional da equipe.';
     document.querySelector('#contador').textContent = `${barbeiros.length} cadastrado(s)`;
@@ -107,6 +144,13 @@ formulario.addEventListener('submit', async (evento) => {
   for (const campo of [nome, especialidade]) {
     campo.setCustomValidity(campo.value.trim() ? '' : 'Preencha este campo.');
   }
+  const dados = { nome: nome.value.trim(), especialidade: especialidade.value.trim() };
+  if (!credenciaisBarbeiro.disabled) {
+    const usuario = loginAcesso.value.trim();
+    loginAcesso.setCustomValidity(usuario ? '' : 'Informe o nome de usuário.');
+    validarSenhasAcesso();
+    dados.acesso = { usuario, senha: senhaAcesso.value };
+  }
   if (!formulario.reportValidity()) return;
   enviando = true;
   salvar.disabled = cancelar.disabled = true;
@@ -116,21 +160,35 @@ formulario.addEventListener('submit', async (evento) => {
     await requisitar(idEdicao ? `/${idEdicao}` : '', {
       method: idEdicao ? 'PUT' : 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome: nome.value.trim(), especialidade: especialidade.value.trim() })
+      body: JSON.stringify(dados)
     });
     modal.close();
-    mostrarAviso(idEdicao ? 'Barbeiro atualizado com sucesso.' : 'Barbeiro cadastrado com sucesso.');
+    mostrarAviso(idEdicao ? 'Barbeiro atualizado com sucesso.'
+      : dados.acesso ? 'Barbeiro e conta de acesso cadastrados.' : 'Barbeiro cadastrado com sucesso.');
     await carregar();
+    if (idEdicao) {
+      const atual = lista.querySelector(`[data-editar="${idEdicao}"]`);
+      (atual || adicionar).focus();
+    }
   } catch (erro) {
     erroFormulario.textContent = erro instanceof TypeError ? 'Falha de comunicação. Tente novamente.' : erro.message;
     erroFormulario.hidden = false;
+    if (dados.acesso) {
+      limparSenhasAcesso();
+      senhaAcesso.focus();
+    }
   } finally {
     enviando = false;
     salvar.disabled = cancelar.disabled = false;
     salvar.textContent = 'Salvar barbeiro';
   }
 });
-[nome, especialidade].forEach(campo => campo.addEventListener('input', () => campo.setCustomValidity('')));
+[nome, especialidade, loginAcesso].forEach(campo => campo.addEventListener('input', () => campo.setCustomValidity('')));
+criarAcesso.addEventListener('change', atualizarCamposAcesso);
+modal.addEventListener('close', () => {
+  limparSenhasAcesso();
+  if (origemFormulario?.isConnected) origemFormulario.focus();
+});
 modal.addEventListener('cancel', evento => { if (enviando) evento.preventDefault(); });
 cancelar.addEventListener('click', () => modal.close());
 cancelarExclusao.addEventListener('click', () => modalExcluir.close());
@@ -156,6 +214,7 @@ confirmarExclusao.addEventListener('click', async () => {
     if (modalExcluir.open) confirmarExclusao.focus();
   }
 });
-document.querySelector('#adicionar').addEventListener('click', () => abrirFormulario());
+adicionar.addEventListener('click', () => abrirFormulario());
 document.querySelector('#tentar').addEventListener('click', carregar);
+document.querySelector('#tentar-acessos').addEventListener('click', carregar);
 carregar();

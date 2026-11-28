@@ -1,0 +1,11 @@
+<% const chave = typeof prefixo === 'undefined' ? 'acesso' : prefixo;
+   const sufixo = chave === 'acesso' ? '' : '-' + chave; %>
+<label for="senha-<%= chave %>" class="mt-4 block text-sm font-medium"><%= rotulo %></label>
+<input id="senha-<%= chave %>" name="senha" type="password" autocomplete="new-password" required class="field" aria-describedby="regras-senha<%= sufixo %>">
+<p id="regras-senha<%= sufixo %>" class="mt-1 text-sm muted"><%= typeof orientacao === 'undefined' ? 'Use pelo menos 8 caracteres e até 72 bytes.' : orientacao %></p>
+<label for="confirmacao-<%= chave %>" class="mt-4 block text-sm font-medium">Confirmação da senha</label>
+<input id="confirmacao-<%= chave %>" type="password" autocomplete="new-password" required class="field">
+<label class="mt-3 flex items-center gap-2 text-sm">
+  <input id="mostrar-senhas<%= sufixo %>" type="checkbox" aria-controls="senha-<%= chave %> confirmacao-<%= chave %><% if (typeof idSenhaAtual !== 'undefined') { %> <%= idSenhaAtual %><% } %>">
+  Mostrar senhas
+</label>

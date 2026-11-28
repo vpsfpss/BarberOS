@@ -1,0 +1,71 @@
+<footer class="sidebar-footer" id="perfil">
+  <button type="button" id="perfil-botao" class="perfil-botao" aria-expanded="false"
+    aria-controls="perfil-menu" aria-label="Menu de perfil de <%= perfil.nome %>" aria-describedby="perfil-cargo">
+    <span class="perfil-avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 20v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3 M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>
+    </span>
+    <span class="perfil-identidade">
+      <strong><%= perfil.nome %></strong>
+      <span id="perfil-cargo"><%= admin ? 'Administrador' : 'Barbeiro' %></span>
+    </span>
+    <svg class="perfil-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+    <span class="theme-tooltip" aria-hidden="true">Menu de perfil</span>
+  </button>
+  <nav id="perfil-menu" class="perfil-menu" aria-label="Opções da conta" hidden>
+    <button type="button" data-modal-perfil="perfil-informacoes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      Minhas informações
+    </button>
+    <% if (admin) { %>
+      <a href="/admin"<% if (pagina === '/admin') { %> aria-current="page"<% } %>>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z M9 12l2 2 4-4"/></svg>
+        Painel administrativo
+      </a>
+    <% } %>
+    <button type="button" data-modal-perfil="perfil-senha">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+      Alterar senha
+    </button>
+    <button type="button" id="perfil-sair">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m10-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/></svg>
+      Sair
+    </button>
+  </nav>
+  <p id="perfil-erro-sair" class="perfil-erro" role="alert"></p>
+</footer>
+
+<dialog id="perfil-informacoes" class="app-dialog" aria-labelledby="perfil-titulo-informacoes">
+  <h2 id="perfil-titulo-informacoes" class="dialog-title">Minhas informações</h2>
+  <p id="perfil-carregamento" class="mt-4 text-sm muted" role="status"></p>
+  <p id="perfil-erro-informacoes" class="field-error" role="alert" hidden></p>
+  <button type="button" id="perfil-tentar-informacoes" class="button-secondary mt-4" hidden>Tentar novamente</button>
+  <dl id="perfil-dados" class="perfil-dados" hidden>
+    <div><dt>Nome completo</dt><dd data-conta="nome"></dd></div>
+    <div><dt>Nome de usuário</dt><dd data-conta="usuario"></dd></div>
+    <div><dt>Cargo</dt><dd data-conta="cargo"></dd></div>
+    <div><dt>Status da conta</dt><dd data-conta="ativo"></dd></div>
+    <div data-vinculo hidden><dt>Barbeiro vinculado</dt><dd data-conta="barbeiro"></dd></div>
+    <div data-vinculo hidden><dt>Especialidade</dt><dd data-conta="especialidade"></dd></div>
+  </dl>
+  <form method="dialog" class="dialog-actions"><button class="button-secondary" autofocus>Fechar</button></form>
+</dialog>
+
+<dialog id="perfil-senha" class="app-dialog" aria-labelledby="perfil-titulo-senha">
+  <h2 id="perfil-titulo-senha" class="dialog-title">Alterar senha</h2>
+  <form id="perfil-form-senha" method="post" novalidate>
+    <fieldset id="perfil-campos-senha">
+      <label for="perfil-senha-atual" class="mt-4 block text-sm font-medium">Senha atual</label>
+      <input id="perfil-senha-atual" type="password" autocomplete="current-password" class="field" required autofocus>
+      <%- include('senhas-acesso', {
+        rotulo: 'Nova senha', prefixo: 'perfil', idSenhaAtual: 'perfil-senha-atual',
+        orientacao: 'A nova senha deve possuir pelo menos oito caracteres.'
+      }) %>
+    </fieldset>
+    <p id="perfil-erro-senha" class="field-error" role="alert" hidden></p>
+    <p id="perfil-estado-senha" class="feedback" role="status" tabindex="-1" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" id="perfil-cancelar-senha" class="button-secondary">Cancelar</button>
+      <button type="submit" id="perfil-salvar-senha" class="button-primary">Alterar senha</button>
+    </div>
+  </form>
+</dialog>
