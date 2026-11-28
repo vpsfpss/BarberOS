@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title><%= title %></title>
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/navegacao.js" defer></script>
+  <script src="/js/sessao.js" defer></script>
+  <script src="/js/agendamentos.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include('partials/navegacao', { pagina: '/agendamentos' }) %>
+    <main class="workspace">
+      <header class="page-heading">
+        <div>
+          <h1 class="page-title">Agendamentos</h1>
+          <p class="page-description">Consulte os horários agendados com a equipe.</p>
+        </div>
+      </header>
+      <section aria-labelledby="titulo-lista" class="panel">
+        <div class="panel-heading">
+          <h2 id="titulo-lista" class="font-semibold">Atendimentos</h2>
+          <span id="contador" role="status" class="text-sm muted"></span>
+        </div>
+        <p id="estado" role="status" class="list-state" hidden></p>
+        <div id="tentar-container" class="px-6 pb-6 text-center" hidden>
+          <button id="tentar" type="button" class="button-secondary">Tentar novamente</button>
+        </div>
+        <table id="tabela" class="data-table appointment-table" role="table" aria-labelledby="titulo-lista" hidden>
+          <thead class="sr-only md:not-sr-only">
+            <tr>
+              <th scope="col">Cliente</th>
+              <th scope="col">Barbeiro</th>
+              <th scope="col">Serviço</th>
+              <th scope="col">Data</th>
+              <th scope="col">Horário</th>
+            </tr>
+          </thead>
+          <tbody id="lista" class="record-list" role="rowgroup"></tbody>
+        </table>
+        <noscript><p class="list-state">Ative o JavaScript para consultar os agendamentos.</p></noscript>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
