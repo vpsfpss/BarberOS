@@ -40,6 +40,8 @@ let consultaLista;
 let agendamentos = null;
 let idEdicao = null;
 let idExclusao = null;
+let acionadorFormulario;
+let acionadorExclusao;
 let enviando = false;
 
 function mostrarAviso(mensagem) {
@@ -54,8 +56,25 @@ async function requisitarAlteracao(caminho, opcoes, mensagemPadrao) {
   });
   if (!resposta.ok) {
     const dados = await resposta.json().catch(() => null);
-    throw new Error(dados?.erro || mensagemPadrao);
+    const erro = new Error(dados?.erro || mensagemPadrao);
+    erro.status = resposta.status;
+    throw erro;
   }
+}
+
+function mostrarErroAlteracao(campo, erro) {
+  const falhaComunicacao = erro instanceof TypeError || erro.name === 'TimeoutError';
+  campo.textContent = falhaComunicacao
+    ? 'Falha de comunicação. Confira a listagem antes de tentar novamente.'
+    : erro.message;
+  campo.hidden = false;
+  if (falhaComunicacao || erro.status === 404) carregar();
+}
+
+function devolverFoco(acionador) {
+  // A linha pode ter saído da listagem enquanto o modal estava aberto.
+  if (acionador?.getClientRects().length) acionador.focus();
+  else buscaCliente.focus();
 }
 
 function criarLinha(agendamento) {
@@ -89,9 +108,10 @@ function criarLinha(agendamento) {
   const identificacao = `${valores[0]} em ${valores[3]} às ${valores[4]}`;
   editar.setAttribute('aria-label', `Editar agendamento de ${identificacao}`);
   excluir.setAttribute('aria-label', `Excluir agendamento de ${identificacao}`);
-  editar.addEventListener('click', () => abrirFormulario(agendamento));
+  editar.addEventListener('click', () => abrirFormulario(agendamento, editar));
   excluir.addEventListener('click', () => {
     idExclusao = agendamento.id;
+    acionadorExclusao = excluir;
     nomeExcluir.textContent = `o agendamento de ${identificacao}`;
     erroExcluir.hidden = true;
     modalExcluir.showModal();
@@ -202,13 +222,14 @@ function carregarCatalogo() {
 }
 
 async function carregarOpcoesFiltros() {
-  tentarFiltros.disabled = true;
+  if (tentarFiltros.getAttribute('aria-disabled') === 'true') return;
+  tentarFiltros.setAttribute('aria-disabled', 'true');
   try {
     await carregarCatalogo();
   } catch {
     erroFiltros.hidden = false;
   } finally {
-    tentarFiltros.disabled = false;
+    tentarFiltros.removeAttribute('aria-disabled');
   }
 }
 
@@ -228,11 +249,12 @@ function restaurarFormulario() {
   estadoFormulario.hidden = true;
 }
 
-async function abrirFormulario(agendamento = null) {
+async function abrirFormulario(agendamento = null, acionador = adicionar) {
   consultaOpcoes?.abort();
   consultaOpcoes = new AbortController();
   const cancelamento = consultaOpcoes.signal;
   restaurarFormulario();
+  acionadorFormulario = acionador;
   if (agendamento) {
     idEdicao = agendamento.id;
     tituloModal.textContent = 'Editar agendamento';
@@ -297,17 +319,12 @@ formulario.addEventListener('submit', async evento => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dados),
     }, 'Não foi possível salvar o agendamento. Tente novamente.');
+    acionadorFormulario = adicionar;
     modal.close();
     mostrarAviso(editando ? 'Agendamento atualizado com sucesso.' : 'Agendamento realizado com sucesso.');
-    adicionar.focus();
     carregar();
   } catch (erro) {
-    if (erro instanceof TypeError || erro.name === 'TimeoutError') {
-      mostrarErroFormulario('Falha de comunicação. Confira a listagem antes de tentar novamente.');
-      carregar();
-    } else {
-      mostrarErroFormulario(erro.message);
-    }
+    mostrarErroAlteracao(erroFormulario, erro);
   } finally {
     enviando = false;
     campos.disabled = salvar.disabled = cancelar.disabled = false;
@@ -325,15 +342,12 @@ confirmarExclusao.addEventListener('click', async () => {
   try {
     await requisitarAlteracao(`/${idExclusao}`, { method: 'DELETE' },
       'Não foi possível excluir o agendamento. Tente novamente.');
+    acionadorExclusao = adicionar;
     modalExcluir.close();
     mostrarAviso('Agendamento excluído com sucesso.');
-    adicionar.focus();
     carregar();
   } catch (erro) {
-    erroExcluir.textContent = erro instanceof TypeError || erro.name === 'TimeoutError'
-      ? 'Falha de comunicação. Confira a listagem antes de tentar novamente.'
-      : erro.message;
-    erroExcluir.hidden = false;
+    mostrarErroAlteracao(erroExcluir, erro);
   } finally {
     confirmarExclusao.disabled = cancelarExclusao.disabled = false;
     confirmarExclusao.textContent = textoConfirmarExclusao;
@@ -347,9 +361,13 @@ modal.addEventListener('close', () => {
   if (modal.open) return;
   consultaOpcoes?.abort();
   restaurarFormulario();
+  devolverFoco(acionadorFormulario);
 });
 cancelar.addEventListener('click', () => modal.close());
 modalExcluir.addEventListener('cancel', evento => { if (confirmarExclusao.disabled) evento.preventDefault(); });
+modalExcluir.addEventListener('close', () => {
+  if (!modalExcluir.open) devolverFoco(acionadorExclusao);
+});
 cancelarExclusao.addEventListener('click', () => modalExcluir.close());
 adicionar.addEventListener('click', () => abrirFormulario());
 adicionar.hidden = false;
@@ -363,6 +381,9 @@ document.querySelector('#limpar-filtros').addEventListener('click', () => {
 });
 tentarFiltros.addEventListener('click', carregarOpcoesFiltros);
 filtros.hidden = false;
-document.querySelector('#tentar').addEventListener('click', carregar);
+document.querySelector('#tentar').addEventListener('click', () => {
+  buscaCliente.focus();
+  carregar();
+});
 carregar();
 carregarOpcoesFiltros();

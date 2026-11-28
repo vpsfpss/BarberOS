@@ -49,6 +49,7 @@
   }
   .appointment-search { position: relative; grid-column: 1 / -1; }
   .appointment-search .field { margin-top: 0; padding-inline-end: 40px; }
+  .appointment-search .field::placeholder { color: var(--text-muted); }
   .appointment-search svg {
     position: absolute;
     inset-inline-end: 12px;
