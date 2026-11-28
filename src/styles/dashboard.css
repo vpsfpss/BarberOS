@@ -1,0 +1,52 @@
+@layer components {
+  .dashboard-indicators {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .dashboard-indicator {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+  }
+  .dashboard-indicator dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .dashboard-indicator svg {
+    flex: none;
+    color: var(--accent-text);
+  }
+  .dashboard-indicator dd {
+    margin-top: 6px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .dashboard-create:hover { background: var(--primary-hover); }
+  .dashboard-create:active { background: var(--primary-pressed); }
+  .dashboard-all-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin: 8px 16px 0;
+    color: var(--accent-text);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (min-width: 640px) {
+    .dashboard-indicators { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dashboard-indicator dd { margin-top: 14px; }
+  }
+  @media (max-width: 767px) {
+    .dashboard-appointments td:last-child { grid-column: auto; }
+    .dashboard-appointments:not(:has(tbody tr)) { display: none; }
+  }
+}

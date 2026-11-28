@@ -387,3 +387,10 @@ document.querySelector('#tentar').addEventListener('click', () => {
 });
 carregar();
 carregarOpcoesFiltros();
+
+const url = new URL(window.location.href);
+if (url.searchParams.has('novo')) {
+  url.searchParams.delete('novo');
+  history.replaceState(history.state, '', url);
+  abrirFormulario();
+}

@@ -8,7 +8,7 @@
       top: 14px;
       inset-inline-end: 72px;
     }
-    .menu-compacto .theme-toggle { top: 8px; inset-inline-end: 16px; }
+    .menu-compacto .sidebar-top .theme-toggle { top: 8px; inset-inline-end: 16px; }
     .menu-compacto .sidebar-footer { text-align: end; }
     .menu-compacto .logout-button .theme-tooltip { top: auto; bottom: 100%; }
   }
@@ -28,7 +28,7 @@
     .sidebar-top .theme-toggle { display: none; }
     .app-shell { display: grid; grid-template: 80px 1fr / auto minmax(0, 1fr); }
     .sidebar { display: flex; flex-direction: column; grid-row: 1 / -1; width: 200px; border-right: 1px solid var(--border); border-bottom: 0; }
-    .menu-compacto.sidebar { width: 80px; }
+    .menu-compacto .sidebar { width: 80px; }
     .menu-compacto .app-menu { justify-items: center; padding-inline: 0; }
     .menu-compacto .app-menu a { width: 48px; justify-content: center; padding-inline: 0; }
     .menu-compacto .app-menu span {

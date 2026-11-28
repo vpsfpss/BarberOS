@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title><%= title %></title>
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/navegacao.js" defer></script>
+  <script src="/js/sessao.js" defer></script>
+  <script src="/js/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include('partials/navegacao', { pagina: '/dashboard' }) %>
+    <main class="workspace">
+      <header class="page-heading">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-description">Acompanhe os agendamentos e as informações da barbearia.</p>
+        </div>
+        <a class="button-primary dashboard-create" href="/agendamentos?novo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Novo agendamento
+        </a>
+      </header>
+      <dl class="dashboard-indicators">
+        <% for (const indicador of [
+          { id: 'agendamentos-hoje', titulo: 'Agendamentos de hoje', icone: 'M5 5h14v15H5z M8 3v4m8-4v4M5 10h14' },
+          { id: 'total-barbeiros', titulo: 'Barbeiros cadastrados', icone: 'M5 20v-3a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v3 M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0' },
+          { id: 'total-servicos', titulo: 'Serviços cadastrados', icone: 'M4 7h16v13H4z M8 7V4h8v3M4 12h16' }
+        ]) { %>
+          <div class="dashboard-indicator">
+            <dt>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="<%= indicador.icone %>"/>
+              </svg>
+              <%= indicador.titulo %>
+            </dt>
+            <dd id="<%= indicador.id %>"><span aria-hidden="true">—</span><span class="sr-only">Dados indisponíveis</span></dd>
+          </div>
+        <% } %>
+      </dl>
+      <section class="panel" aria-labelledby="titulo-proximos">
+        <div class="panel-heading">
+          <h2 id="titulo-proximos" class="font-semibold">Próximos agendamentos</h2>
+        </div>
+        <% const colunas = ['Cliente', 'Barbeiro', 'Serviço', 'Data', 'Horário']; %>
+        <table id="tabela-proximos" class="data-table appointment-table dashboard-appointments" role="table" aria-labelledby="titulo-proximos" hidden>
+          <thead class="sr-only md:not-sr-only">
+            <tr>
+              <% for (const coluna of colunas) { %>
+                <th scope="col"><%= coluna %></th>
+              <% } %>
+            </tr>
+          </thead>
+          <tbody id="proximos-agendamentos" class="record-list" role="rowgroup"></tbody>
+        </table>
+        <p id="estado-dashboard" class="list-state" role="status" tabindex="-1">Carregando dados do dashboard…</p>
+        <div id="tentar-dashboard" class="px-6 pb-6 text-center" hidden>
+          <button type="button" class="button-secondary">Tentar novamente</button>
+        </div>
+        <noscript><p class="list-state">Ative o JavaScript para consultar os dados do dashboard.</p></noscript>
+      </section>
+      <a class="dashboard-all-link" href="/agendamentos">Ver todos os agendamentos</a>
+    </main>
+  </div>
+  <template id="linha-proximo-agendamento">
+    <tr role="row">
+      <% for (const coluna of colunas) { %>
+        <td class="data-cell" role="cell"><span class="appointment-cell-label" aria-hidden="true"><%= coluna %></span><span data-valor></span></td>
+      <% } %>
+    </tr>
+  </template>
+</body>
+</html>

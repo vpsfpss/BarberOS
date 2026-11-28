@@ -3,23 +3,31 @@ const botaoMenu = sidebar.querySelector('.menu-toggle');
 const botaoSair = sidebar.querySelector('.logout-button');
 const erroSair = sidebar.querySelector('.logout-error');
 const compacto = window.matchMedia('(max-width: 767px)');
+const raiz = document.documentElement;
 let aberto;
 
 function atualizarMenu() {
-  sidebar.classList.toggle('menu-aberto', aberto);
-  sidebar.classList.toggle('menu-compacto', !aberto);
+  raiz.classList.toggle('menu-compacto', !aberto);
   botaoMenu.setAttribute('aria-expanded', String(aberto));
   botaoMenu.setAttribute('aria-label', aberto ? 'Recolher menu' : 'Abrir menu');
 }
 
 function ajustarLargura() {
-  aberto = !compacto.matches;
+  aberto = !compacto.matches && raiz.dataset.menuDesktop !== 'recolhido';
   atualizarMenu();
 }
 
 botaoMenu.addEventListener('click', () => {
   aberto = !aberto;
   atualizarMenu();
+  if (!compacto.matches) {
+    raiz.dataset.menuDesktop = aberto ? 'expandido' : 'recolhido';
+    try {
+      localStorage.setItem('barberos-sidebar-recolhida', String(!aberto));
+    } catch {
+      // O botão continua funcionando na página atual.
+    }
+  }
 });
 
 sidebar.addEventListener('keydown', evento => {
