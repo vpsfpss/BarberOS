@@ -10,6 +10,7 @@ router.get('/dashboard', exigirAuthPagina, homeController.dashboard);
 router.get('/barbeiros', exigirAuthPagina, exigirAdminPagina, homeController.barbeiros);
 router.get('/servicos', exigirAuthPagina, exigirAdminPagina, homeController.servicos);
 router.get('/agendamentos', exigirAuthPagina, homeController.agendamentos);
+router.get('/admin', exigirAuthPagina, exigirAdminPagina, homeController.admin);
 router.get('/api/health', homeController.health);
 
 module.exports = router;

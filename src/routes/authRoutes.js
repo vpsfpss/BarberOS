@@ -11,5 +11,6 @@ router.use((req, res, next) => {
 router.post('/login', authController.login);
 router.post('/logout', authController.logout);
 router.get('/me', exigirAuthApi, authController.me);
+router.patch('/senha', exigirAuthApi, authController.alterarSenha);
 
 module.exports = router;

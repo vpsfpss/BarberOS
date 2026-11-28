@@ -1,7 +1,9 @@
-const bcrypt = require('bcrypt');
 const { ForeignKeyConstraintError, UniqueConstraintError } = require('sequelize');
 const database = require('../config/database');
 const { Barbeiro, Usuario } = require('../models');
+const {
+  nomeUsuario, senhaValida, camposPermitidos, credenciaisValidas, gerarHash, criarContaBarbeiro,
+} = require('../models/contaBarbeiro');
 const { invalidarSessoes } = require('../middlewares/authMiddleware');
 
 const incluirBarbeiro = { model: Barbeiro, attributes: ['id', 'nome'] };
@@ -9,19 +11,6 @@ const incluirBarbeiro = { model: Barbeiro, attributes: ['id', 'nome'] };
 function idValido(id) {
   return (typeof id === 'number' || typeof id === 'string')
     && /^[1-9]\d*$/.test(id) && Number(id) <= 2147483647;
-}
-
-function camposPermitidos(body, campos) {
-  return body && Object.keys(body).length === campos.length
-    && campos.every(campo => Object.hasOwn(body, campo));
-}
-
-function nomeUsuario(valor) {
-  return typeof valor === 'string' ? valor.trim() : '';
-}
-
-function senhaValida(senha) {
-  return typeof senha === 'string' && [...senha].length >= 8 && Buffer.byteLength(senha) <= 72;
 }
 
 function responderConflito(erro, res, next) {
@@ -60,20 +49,18 @@ async function cadastrar(req, res, next) {
   const { barbeiro_id, senha } = req.body ?? {};
   const usuario = nomeUsuario(req.body?.usuario);
   if (!camposPermitidos(req.body, ['barbeiro_id', 'usuario', 'senha'])
-    || !idValido(barbeiro_id) || !usuario || usuario.length > 50 || !senhaValida(senha)) {
+    || !idValido(barbeiro_id) || !credenciaisValidas(req.body)) {
     return res.status(400).json({
       erro: 'Informe o ID do barbeiro, usuário de até 50 caracteres e senha de no mínimo 8 caracteres e até 72 bytes.',
     });
   }
 
   try {
-    const senha_hash = await bcrypt.hash(senha, 12);
+    const senha_hash = await gerarHash(senha);
     const conta = await database.transaction(async transaction => {
       const barbeiro = await Barbeiro.findByPk(barbeiro_id, { transaction, lock: transaction.LOCK.UPDATE });
       if (!barbeiro) return null;
-      const criada = await Usuario.create({
-        nome: barbeiro.nome, usuario, senha_hash, cargo: 'barbeiro', barbeiro_id: barbeiro.id, ativo: true,
-      }, { transaction });
+      const criada = await criarContaBarbeiro(barbeiro, usuario, senha_hash, transaction);
       return Usuario.findByPk(criada.id, { include: incluirBarbeiro, transaction });
     });
     if (!conta) return res.status(404).json({ erro: 'Barbeiro não encontrado.' });
@@ -111,7 +98,7 @@ async function redefinirSenha(req, res) {
   if (!camposPermitidos(req.body, ['senha']) || !senhaValida(senha)) {
     return res.status(400).json({ erro: 'Informe somente a senha, com no mínimo 8 caracteres e até 72 bytes.' });
   }
-  const senha_hash = await bcrypt.hash(senha, 12);
+  const senha_hash = await gerarHash(senha);
   await Usuario.update({ senha_hash }, { where: { id: req.conta.id } });
   invalidarSessoes(req.conta.id);
   res.json({ mensagem: 'Senha redefinida com sucesso.' });

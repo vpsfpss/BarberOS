@@ -32,16 +32,10 @@
       </a>
     <% } %>
   </nav>
-  <footer class="sidebar-footer">
-    <button type="button" class="button-secondary logout-button" aria-label="Sair" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M10 17l5-5-5-5m5 5H3m10-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
-      </svg>
-      <span class="logout-label" aria-hidden="true">Sair</span>
-      <span class="theme-tooltip" aria-hidden="true">Sair</span>
-    </button>
-    <p class="logout-error" role="alert"></p>
-  </footer>
+  <%- include('perfil') %>
+  <div class="sidebar-redimensionar" role="separator" tabindex="0"
+    aria-label="Largura da barra lateral" aria-orientation="vertical"
+    aria-valuemin="220" aria-valuemax="360" aria-valuenow="248"></div>
 </aside>
 <div class="workspace-header">
   <span>Área de trabalho</span>

@@ -17,6 +17,10 @@ exports.dashboard = (req, res) => {
   res.render('dashboard', { title: 'Dashboard | BarberOS' });
 };
 
+exports.admin = (req, res) => {
+  res.render('admin', { title: 'Painel administrativo | BarberOS' });
+};
+
 exports.barbeiros = (req, res) => {
   res.render('index', { title: 'Barbeiros | BarberOS' });
 };

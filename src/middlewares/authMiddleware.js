@@ -15,7 +15,7 @@ async function obterUsuarioAutenticado(req) {
   if (!Number.isInteger(sessao?.usuarioId) || !(sessao.expiraEm > Date.now())) return null;
 
   const usuario = await Usuario.findOne({
-    attributes: ['id', 'usuario', 'cargo', 'barbeiro_id'],
+    attributes: ['id', 'nome', 'usuario', 'cargo', 'barbeiro_id', 'ativo'],
     where: { id: sessao.usuarioId, ativo: true },
   });
   if (usuario && sessao.versao === versaoSessao(usuario.id)) return usuario;
@@ -30,6 +30,7 @@ async function exigirAuthPagina(req, res, next) {
   res.set('Cache-Control', 'no-store');
   req.usuarioAutenticado = await obterUsuarioAutenticado(req);
   if (!req.usuarioAutenticado) return res.redirect('/login');
+  res.locals.perfil = req.usuarioAutenticado;
   res.locals.admin = req.usuarioAutenticado.cargo === 'admin';
   next();
 }
