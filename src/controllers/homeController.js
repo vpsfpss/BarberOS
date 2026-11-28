@@ -1,6 +1,6 @@
 const { obterUsuarioAutenticado } = require('../middlewares/authMiddleware');
 
-const paginaInicial = '/barbeiros';
+const paginaInicial = '/dashboard';
 
 exports.index = async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -11,6 +11,10 @@ exports.login = async (req, res) => {
   res.set('Cache-Control', 'no-store');
   if (await obterUsuarioAutenticado(req)) return res.redirect(paginaInicial);
   res.render('login', { title: 'Login | BarberOS' });
+};
+
+exports.dashboard = (req, res) => {
+  res.render('dashboard', { title: 'Dashboard | BarberOS' });
 };
 
 exports.barbeiros = (req, res) => {
