@@ -27,6 +27,36 @@
         </button>
       </header>
       <p id="aviso" role="status" class="feedback" hidden></p>
+      <form id="filtros" class="appointment-filters" role="search" aria-label="Filtrar agendamentos" hidden>
+        <div class="appointment-search min-w-0">
+          <label for="buscar-cliente" class="sr-only">Buscar cliente</label>
+          <input id="buscar-cliente" type="search" placeholder="Buscar cliente..." autocomplete="off" class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 10a5 5 0 1 1-10 0 5 5 0 0 1 10 0m-1 4 5 5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <label for="filtro-data" class="block text-sm font-medium">Data</label>
+          <input id="filtro-data" type="date" class="field">
+        </div>
+        <div class="min-w-0">
+          <label for="filtro-barbeiro" class="block text-sm font-medium">Barbeiro</label>
+          <select id="filtro-barbeiro" class="field text-sm" disabled>
+            <option value="">Todos os barbeiros</option>
+          </select>
+        </div>
+        <div class="min-w-0">
+          <label for="filtro-servico" class="block text-sm font-medium">Serviço</label>
+          <select id="filtro-servico" class="field text-sm" disabled>
+            <option value="">Todos os serviços</option>
+          </select>
+        </div>
+        <button id="limpar-filtros" type="button" class="button-secondary">Limpar filtros</button>
+      </form>
+      <div id="erro-filtros" class="mt-4 flex flex-wrap items-center gap-3" hidden>
+        <p role="status" class="text-sm muted">Não foi possível carregar as opções de barbeiro e serviço.</p>
+        <button id="tentar-filtros" type="button" class="button-secondary">Recarregar opções</button>
+      </div>
       <section aria-labelledby="titulo-lista" class="panel">
         <div class="panel-heading">
           <h2 id="titulo-lista" class="font-semibold">Atendimentos</h2>

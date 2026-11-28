@@ -4,6 +4,13 @@ const tabela = document.querySelector('#tabela');
 const contador = document.querySelector('#contador');
 const tentarContainer = document.querySelector('#tentar-container');
 const colunas = tabela.querySelectorAll('th');
+const filtros = document.querySelector('#filtros');
+const buscaCliente = document.querySelector('#buscar-cliente');
+const filtroData = document.querySelector('#filtro-data');
+const filtroBarbeiro = document.querySelector('#filtro-barbeiro');
+const filtroServico = document.querySelector('#filtro-servico');
+const erroFiltros = document.querySelector('#erro-filtros');
+const tentarFiltros = document.querySelector('#tentar-filtros');
 const adicionar = document.querySelector('#adicionar');
 const modal = document.querySelector('#modal');
 const tituloModal = document.querySelector('#titulo-modal');
@@ -28,7 +35,9 @@ const confirmarExclusao = document.querySelector('#confirmar-exclusao');
 const textoConfirmarExclusao = confirmarExclusao.textContent;
 nomeExcluir.classList.add('wrap-anywhere');
 let consultaOpcoes;
+let consultaCatalogo;
 let consultaLista;
+let agendamentos = null;
 let idEdicao = null;
 let idExclusao = null;
 let enviando = false;
@@ -93,11 +102,38 @@ function criarLinha(agendamento) {
   return linha;
 }
 
+function normalizarNome(nome) {
+  return nome.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+function aplicarFiltros() {
+  if (!agendamentos) return;
+  const busca = normalizarNome(buscaCliente.value);
+  const dataSelecionada = filtroData.value;
+  const barbeiroSelecionado = filtroBarbeiro.value;
+  const servicoSelecionado = filtroServico.value;
+  const resultados = agendamentos.filter(agendamento =>
+    (!busca || normalizarNome(agendamento.cliente_nome).includes(busca)) &&
+    (!dataSelecionada || agendamento.data === dataSelecionada) &&
+    (!barbeiroSelecionado || String(agendamento.barbeiro_id) === barbeiroSelecionado) &&
+    (!servicoSelecionado || String(agendamento.servico_id) === servicoSelecionado)
+  );
+
+  const linhas = document.createDocumentFragment();
+  for (const agendamento of resultados) linhas.append(criarLinha(agendamento));
+  lista.replaceChildren(linhas);
+  contador.textContent = resultados.length === 1 ? '1 resultado' : `${resultados.length} resultados`;
+  estado.textContent = agendamentos.length ? 'Nenhum agendamento encontrado.' : 'Nenhum agendamento cadastrado.';
+  estado.hidden = resultados.length > 0;
+  tabela.hidden = resultados.length === 0;
+}
+
 async function carregar() {
   consultaLista?.abort();
   consultaLista = new AbortController();
   const cancelamento = consultaLista.signal;
   const signal = AbortSignal.any([cancelamento, AbortSignal.timeout(12000)]);
+  agendamentos = null;
   delete estado.dataset.tipo;
   estado.hidden = false;
   estado.textContent = 'Carregando agendamentos…';
@@ -108,22 +144,11 @@ async function carregar() {
   try {
     const resposta = await fetchInterno('/api/agendamentos/detalhados', { signal });
     if (!resposta.ok) throw new Error('Falha ao consultar agendamentos.');
-    const agendamentos = await resposta.json();
+    const dados = await resposta.json();
     if (cancelamento.aborted) return;
-    if (!Array.isArray(agendamentos)) throw new Error('Resposta inválida.');
-
-    if (agendamentos.length === 0) {
-      lista.replaceChildren();
-      estado.textContent = 'Nenhum agendamento encontrado.';
-      return;
-    }
-
-    const linhas = document.createDocumentFragment();
-    for (const agendamento of agendamentos) linhas.append(criarLinha(agendamento));
-    lista.replaceChildren(linhas);
-    contador.textContent = agendamentos.length === 1 ? '1 resultado' : `${agendamentos.length} resultados`;
-    estado.hidden = true;
-    tabela.hidden = false;
+    if (!Array.isArray(dados)) throw new Error('Resposta inválida.');
+    agendamentos = dados;
+    aplicarFiltros();
   } catch {
     if (cancelamento.aborted) return;
     estado.dataset.tipo = 'erro';
@@ -150,6 +175,43 @@ function preencherSelecao(campo, opcoes) {
   campo.disabled = opcoes.length === 0;
 }
 
+function atualizarFiltro(campo, opcoes) {
+  const anterior = campo.selectedOptions[0];
+  campo.replaceChildren(campo.options[0]);
+  preencherSelecao(campo, opcoes);
+  if (anterior.value && !opcoes.some(opcao => String(opcao.id) === anterior.value)) campo.add(anterior);
+  campo.value = anterior.value;
+  campo.disabled = false;
+}
+
+function carregarCatalogo() {
+  if (!consultaCatalogo) {
+    const sinal = AbortSignal.timeout(12000);
+    consultaCatalogo = Promise.all([
+      consultarOpcoes('/api/barbeiros', sinal),
+      consultarOpcoes('/api/servicos', sinal),
+    ]).then(([barbeiros, servicos]) => {
+      atualizarFiltro(filtroBarbeiro, barbeiros);
+      atualizarFiltro(filtroServico, servicos);
+      if (document.activeElement === tentarFiltros) filtroBarbeiro.focus();
+      erroFiltros.hidden = true;
+      return [barbeiros, servicos];
+    }).finally(() => { consultaCatalogo = null; });
+  }
+  return consultaCatalogo;
+}
+
+async function carregarOpcoesFiltros() {
+  tentarFiltros.disabled = true;
+  try {
+    await carregarCatalogo();
+  } catch {
+    erroFiltros.hidden = false;
+  } finally {
+    tentarFiltros.disabled = false;
+  }
+}
+
 function restaurarFormulario() {
   idEdicao = null;
   tituloModal.textContent = 'Novo agendamento';
@@ -170,7 +232,6 @@ async function abrirFormulario(agendamento = null) {
   consultaOpcoes?.abort();
   consultaOpcoes = new AbortController();
   const cancelamento = consultaOpcoes.signal;
-  const sinal = AbortSignal.any([cancelamento, AbortSignal.timeout(12000)]);
   restaurarFormulario();
   if (agendamento) {
     idEdicao = agendamento.id;
@@ -187,10 +248,7 @@ async function abrirFormulario(agendamento = null) {
   modal.showModal();
 
   try {
-    const [barbeiros, servicos] = await Promise.all([
-      consultarOpcoes('/api/barbeiros', sinal),
-      consultarOpcoes('/api/servicos', sinal),
-    ]);
+    const [barbeiros, servicos] = await carregarCatalogo();
     if (cancelamento.aborted || !modal.open) return;
     preencherSelecao(barbeiro, barbeiros);
     preencherSelecao(servico, servicos);
@@ -295,5 +353,16 @@ modalExcluir.addEventListener('cancel', evento => { if (confirmarExclusao.disabl
 cancelarExclusao.addEventListener('click', () => modalExcluir.close());
 adicionar.addEventListener('click', () => abrirFormulario());
 adicionar.hidden = false;
+filtros.addEventListener('submit', evento => evento.preventDefault());
+buscaCliente.addEventListener('input', aplicarFiltros);
+for (const campo of [filtroData, filtroBarbeiro, filtroServico]) campo.addEventListener('change', aplicarFiltros);
+document.querySelector('#limpar-filtros').addEventListener('click', () => {
+  filtros.reset();
+  aplicarFiltros();
+  buscaCliente.focus();
+});
+tentarFiltros.addEventListener('click', carregarOpcoesFiltros);
+filtros.hidden = false;
 document.querySelector('#tentar').addEventListener('click', carregar);
 carregar();
+carregarOpcoesFiltros();
