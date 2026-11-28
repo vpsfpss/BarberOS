@@ -8,6 +8,16 @@
     // Continua com o tema claro quando o armazenamento está indisponível.
   }
 
+  try {
+    raiz.dataset.menuDesktop = localStorage.getItem('barberos-sidebar-recolhida') === 'true'
+      ? 'recolhido'
+      : 'expandido';
+  } catch {
+    // O desktop inicia expandido quando o armazenamento está indisponível.
+  }
+  raiz.classList.toggle('menu-compacto',
+    window.matchMedia('(max-width: 767px)').matches || raiz.dataset.menuDesktop === 'recolhido');
+
   document.addEventListener('DOMContentLoaded', () => {
     const botoes = document.querySelectorAll('.theme-toggle');
 

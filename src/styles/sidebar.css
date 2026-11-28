@@ -31,13 +31,13 @@
   [data-theme="dark"] .brand-light,
   .menu-compacto .brand-logo { display: none; }
   [data-theme="dark"] .brand-logo.brand-dark { display: block; }
-  [data-theme="dark"] .menu-compacto .brand-logo.brand-dark { display: none; }
+  [data-theme="dark"].menu-compacto .brand-logo.brand-dark { display: none; }
   .menu-compacto .brand { width: 48px; }
   .menu-compacto .sidebar-top { flex-direction: column; gap: 4px; }
   .menu-compacto .sidebar-top .brand { height: 48px; }
   .menu-compacto .brand-icon.brand-light,
-  [data-theme="dark"] .menu-compacto .brand-icon.brand-dark { display: block; }
-  [data-theme="dark"] .menu-compacto .brand-icon.brand-light { display: none; }
+  [data-theme="dark"].menu-compacto .brand-icon.brand-dark { display: block; }
+  [data-theme="dark"].menu-compacto .brand-icon.brand-light { display: none; }
 
   .sidebar svg, .button-primary svg, .theme-toggle svg {
     width: 20px;

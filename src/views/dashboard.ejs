@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/css/style.css">
   <script src="/js/navegacao.js" defer></script>
   <script src="/js/sessao.js" defer></script>
+  <script src="/js/dashboard.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -47,7 +48,7 @@
           <h2 id="titulo-proximos" class="font-semibold">Próximos agendamentos</h2>
         </div>
         <% const colunas = ['Cliente', 'Barbeiro', 'Serviço', 'Data', 'Horário']; %>
-        <table class="data-table appointment-table dashboard-appointments" role="table" aria-labelledby="titulo-proximos">
+        <table id="tabela-proximos" class="data-table appointment-table dashboard-appointments" role="table" aria-labelledby="titulo-proximos" hidden>
           <thead class="sr-only md:not-sr-only">
             <tr>
               <% for (const coluna of colunas) { %>
@@ -57,10 +58,11 @@
           </thead>
           <tbody id="proximos-agendamentos" class="record-list" role="rowgroup"></tbody>
         </table>
-        <p class="list-state" role="status" data-estado="indisponivel">Os próximos agendamentos ainda não estão disponíveis no Dashboard.</p>
-        <p class="list-state" role="status" data-estado="carregando" hidden>Carregando agendamentos…</p>
-        <p class="list-state" role="status" data-estado="vazio" hidden>Nenhum agendamento próximo.</p>
-        <p class="list-state" role="status" data-estado="erro" data-tipo="erro" hidden>Não foi possível carregar os próximos agendamentos.</p>
+        <p id="estado-dashboard" class="list-state" role="status" tabindex="-1">Carregando dados do dashboard…</p>
+        <div id="tentar-dashboard" class="px-6 pb-6 text-center" hidden>
+          <button type="button" class="button-secondary">Tentar novamente</button>
+        </div>
+        <noscript><p class="list-state">Ative o JavaScript para consultar os dados do dashboard.</p></noscript>
       </section>
       <a class="dashboard-all-link" href="/agendamentos">Ver todos os agendamentos</a>
     </main>
@@ -68,7 +70,7 @@
   <template id="linha-proximo-agendamento">
     <tr role="row">
       <% for (const coluna of colunas) { %>
-        <td class="data-cell" role="cell"><span class="appointment-cell-label" aria-hidden="true"><%= coluna %></span><span></span></td>
+        <td class="data-cell" role="cell"><span class="appointment-cell-label" aria-hidden="true"><%= coluna %></span><span data-valor></span></td>
       <% } %>
     </tr>
   </template>

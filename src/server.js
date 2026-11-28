@@ -7,6 +7,7 @@ const routes = require('./routes');
 const barbeiroRoutes = require('./routes/barbeiroRoutes');
 const servicoRoutes = require('./routes/servicoRoutes');
 const agendamentoRoutes = require('./routes/agendamentoRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 const authRoutes = require('./routes/authRoutes');
 const { exigirAuthApi, protegerEscritas } = require('./middlewares/authMiddleware');
 const { segredoSessao, nomeCookie, duracaoSessao, opcoesCookie } = require('./config/auth');
@@ -37,6 +38,7 @@ app.use('/api/auth', lerCorpo, authRoutes);
 app.use('/api/barbeiros', exigirAuthApi, lerCorpo, barbeiroRoutes);
 app.use('/api/servicos', exigirAuthApi, lerCorpo, servicoRoutes);
 app.use('/api/agendamentos', exigirAuthApi, lerCorpo, agendamentoRoutes);
+app.use('/api/dashboard', exigirAuthApi, dashboardRoutes);
 
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
