@@ -21,6 +21,10 @@ exports.servicos = (req, res) => {
   res.render('servicos', { title: 'Serviços | BarberOS' });
 };
 
+exports.agendamentos = (req, res) => {
+  res.render('agendamentos', { title: 'Agendamentos | BarberOS' });
+};
+
 exports.health = (req, res) => {
   res.json({ status: 'ok' });
 };

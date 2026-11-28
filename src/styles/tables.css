@@ -39,4 +39,62 @@
   .data-table tr:last-child td:last-child { border-bottom-right-radius: var(--panel-radius); }
   .data-table th:first-child, .data-cell:first-child { padding-left: 16px; }
   .data-table th:last-child, .data-cell:last-child { padding-right: 16px; }
+
+  .appointment-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .appointment-search { position: relative; grid-column: 1 / -1; }
+  .appointment-search .field { margin-top: 0; padding-inline-end: 40px; }
+  .appointment-search .field::placeholder { color: var(--text-muted); }
+  .appointment-search svg {
+    position: absolute;
+    inset-inline-end: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  @media (min-width: 640px) {
+    .appointment-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .appointment-filters button { grid-column: -2; justify-self: end; }
+  }
+  @media (min-width: 1200px) {
+    .appointment-filters { grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)) auto; }
+    .appointment-search { grid-column: auto; }
+  }
+
+  .appointment-cell-label { display: none; }
+  .appointment-table th:nth-child(n+4) { width: 1%; }
+  .appointment-table :is(th, td):nth-child(4),
+  .appointment-table :is(th, td):nth-child(5) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .appointment-table .record-actions { flex-wrap: nowrap; }
+  .appointment-table .record-actions > .appointment-action {
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  @media (max-width: 767px) {
+    .appointment-table, .appointment-table tbody { display: block; }
+    .appointment-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      padding: 16px;
+    }
+    .appointment-table td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+    .appointment-table .data-cell { padding: 0; }
+    .appointment-cell-label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+  }
 }

@@ -8,6 +8,7 @@ router.get('/', homeController.index);
 router.get('/login', homeController.login);
 router.get('/barbeiros', exigirAuthPagina, homeController.barbeiros);
 router.get('/servicos', exigirAuthPagina, homeController.servicos);
+router.get('/agendamentos', exigirAuthPagina, homeController.agendamentos);
 router.get('/api/health', homeController.health);
 
 module.exports = router;

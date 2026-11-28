@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title><%= title %></title>
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/navegacao.js" defer></script>
+  <script src="/js/sessao.js" defer></script>
+  <script src="/js/agendamentos.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <%- include('partials/navegacao', { pagina: '/agendamentos' }) %>
+    <main class="workspace">
+      <header class="page-heading">
+        <div>
+          <h1 class="page-title">Agendamentos</h1>
+          <p class="page-description">Consulte os horários agendados com a equipe.</p>
+        </div>
+        <button id="adicionar" type="button" class="button-primary" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Novo agendamento
+        </button>
+      </header>
+      <p id="aviso" role="status" class="feedback" hidden></p>
+      <form id="filtros" class="appointment-filters" role="search" aria-label="Filtrar agendamentos" hidden>
+        <div class="appointment-search min-w-0">
+          <label for="buscar-cliente" class="sr-only">Buscar cliente</label>
+          <input id="buscar-cliente" type="search" placeholder="Buscar cliente..." autocomplete="off" class="field">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 10a5 5 0 1 1-10 0 5 5 0 0 1 10 0m-1 4 5 5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <label for="filtro-data" class="block text-sm font-medium">Data</label>
+          <input id="filtro-data" type="date" class="field">
+        </div>
+        <div class="min-w-0">
+          <label for="filtro-barbeiro" class="block text-sm font-medium">Barbeiro</label>
+          <select id="filtro-barbeiro" class="field text-sm" disabled>
+            <option value="">Todos os barbeiros</option>
+          </select>
+        </div>
+        <div class="min-w-0">
+          <label for="filtro-servico" class="block text-sm font-medium">Serviço</label>
+          <select id="filtro-servico" class="field text-sm" disabled>
+            <option value="">Todos os serviços</option>
+          </select>
+        </div>
+        <button id="limpar-filtros" type="button" class="button-secondary">Limpar filtros</button>
+      </form>
+      <div id="erro-filtros" class="mt-4 flex flex-wrap items-center gap-3" hidden>
+        <p role="status" class="text-sm muted">Não foi possível carregar as opções de barbeiro e serviço.</p>
+        <button id="tentar-filtros" type="button" class="button-secondary aria-disabled:cursor-not-allowed aria-disabled:opacity-50">Recarregar opções</button>
+      </div>
+      <section aria-labelledby="titulo-lista" class="panel">
+        <div class="panel-heading">
+          <h2 id="titulo-lista" class="font-semibold">Atendimentos</h2>
+          <span id="contador" role="status" class="text-sm muted"></span>
+        </div>
+        <p id="estado" role="status" class="list-state" hidden></p>
+        <div id="tentar-container" class="px-6 pb-6 text-center" hidden>
+          <button id="tentar" type="button" class="button-secondary">Tentar novamente</button>
+        </div>
+        <table id="tabela" class="data-table appointment-table" role="table" aria-labelledby="titulo-lista" hidden>
+          <thead class="sr-only md:not-sr-only">
+            <tr>
+              <th scope="col">Cliente</th>
+              <th scope="col">Barbeiro</th>
+              <th scope="col">Serviço</th>
+              <th scope="col">Data</th>
+              <th scope="col">Horário</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="lista" class="record-list" role="rowgroup"></tbody>
+        </table>
+        <noscript><p class="list-state">Ative o JavaScript para consultar os agendamentos.</p></noscript>
+      </section>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="titulo-modal" aria-describedby="descricao-modal" class="app-dialog">
+    <form id="formulario">
+      <h2 id="titulo-modal" class="dialog-title">Novo agendamento</h2>
+      <p id="descricao-modal" class="mt-2 text-sm muted">Todos os campos são obrigatórios.</p>
+      <fieldset id="campos" class="min-w-0">
+        <label for="cliente-nome" class="mt-6 block text-sm font-medium">Nome do cliente</label>
+        <input id="cliente-nome" name="cliente_nome" required maxlength="100" autocomplete="name" class="field" autofocus>
+        <label for="barbeiro" class="mt-5 block text-sm font-medium">Barbeiro</label>
+        <select id="barbeiro" name="barbeiro_id" required class="field" disabled>
+          <option value="">Selecione o barbeiro</option>
+        </select>
+        <label for="servico" class="mt-5 block text-sm font-medium">Serviço</label>
+        <select id="servico" name="servico_id" required class="field" disabled>
+          <option value="">Selecione o serviço</option>
+        </select>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label for="data" class="mt-5 block text-sm font-medium">Data</label>
+            <input id="data" name="data" type="date" min="1000-01-01" max="9999-12-31" required class="field">
+          </div>
+          <div class="min-w-0">
+            <label for="horario" class="mt-5 block text-sm font-medium">Horário</label>
+            <input id="horario" name="horario" type="time" required class="field">
+          </div>
+        </div>
+      </fieldset>
+      <p id="estado-formulario" role="status" class="mt-4 text-sm muted" hidden></p>
+      <p id="erro-formulario" role="alert" class="field-error" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancelar" type="button" class="button-secondary">Cancelar</button>
+        <button id="salvar" type="submit" class="button-primary" disabled>Salvar agendamento</button>
+      </div>
+    </form>
+  </dialog>
+  <%- include('partials/excluir', { tipo: 'agendamento' }) %>
+  <template id="acoes-agendamento">
+    <div class="record-actions">
+      <button type="button" class="button-secondary appointment-action" title="Editar agendamento">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m5 16-1 4 4-1L20 7l-3-3z"/>
+        </svg>
+      </button>
+      <button type="button" class="button-danger appointment-action" title="Excluir agendamento">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6h16m-10 0V3h4v3M6 6l1 14h10l1-14m-8 8v-4m4 4v-4"/>
+        </svg>
+      </button>
+    </div>
+  </template>
+</body>
+</html>
