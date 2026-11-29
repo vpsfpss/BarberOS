@@ -24,8 +24,8 @@
         <div class="panel-heading"><h2 class="font-semibold">Serviços cadastrados</h2><span id="contador" class="text-sm muted"></span></div>
         <div id="estado" role="status" class="list-state">Carregando serviços…</div>
         <div class="px-6 pb-6 text-center" id="tentar-container" hidden><button id="tentar" class="button-secondary">Tentar novamente</button></div>
-        <div><table id="tabela" class="data-table" hidden>
-            <thead><tr><th scope="col">Nome</th><th scope="col">Preço</th><th scope="col">Duração</th><th scope="col">Ações</th></tr></thead>
+        <div><table id="tabela" class="data-table service-table" role="table" hidden>
+            <thead class="sr-only min-[480px]:not-sr-only"><tr><th scope="col">Nome</th><th scope="col">Preço</th><th scope="col">Duração</th><th scope="col">Ações</th></tr></thead>
             <tbody id="lista" class="record-list"></tbody>
           </table></div>
       </section>

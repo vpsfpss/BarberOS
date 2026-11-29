@@ -50,4 +50,7 @@
     .admin-indicators dt { min-height: 3em; align-items: start; font-size: 12px; }
     .admin-indicators dd { font-size: 24px; }
   }
+  @media (max-width: 359px) {
+    .admin-filtros { grid-template-columns: minmax(0, 1fr); }
+  }
 }

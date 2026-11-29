@@ -34,6 +34,7 @@
   }
   .data-table td:first-child { font-weight: 600; }
   .data-table td:nth-child(2), .data-table td:nth-child(3) { font-variant-numeric: tabular-nums; }
+  .service-table td:nth-child(2), .service-table td:nth-child(3) { overflow-wrap: normal; }
   .data-table th:last-child { width: 184px; }
   .data-table tr:last-child td:first-child { border-bottom-left-radius: var(--panel-radius); }
   .data-table tr:last-child td:last-child { border-bottom-right-radius: var(--panel-radius); }
