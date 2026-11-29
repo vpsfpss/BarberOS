@@ -18,8 +18,20 @@ const { segredoSessao, nomeCookie, duracaoSessao, opcoesCookie } = require('./co
 const database = require('./config/database');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = Number(process.env.PORT || 3000);
+const origemPublica = process.env.APP_ORIGIN?.trim();
+const atrasDoProxy = Boolean(process.env.RAILWAY_SERVICE_ID || origemPublica);
 const lerCorpo = [express.json(), express.urlencoded({ extended: true })];
+
+if (atrasDoProxy) {
+  const origem = URL.canParse(origemPublica ?? '') ? new URL(origemPublica) : null;
+  if (!origem || origem.protocol !== 'https:' || origem.origin !== origemPublica || !segredoSessao) {
+    console.error('Configure APP_ORIGIN com a origem HTTPS pública e SESSION_SECRET com pelo menos 32 bytes.');
+    process.exit(1);
+  }
+  app.set('trust proxy', 1);
+  app.set('origem publica', origem.origin);
+}
 
 app.use(protegerEscritas);
 app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -30,7 +42,7 @@ if (segredoSessao) {
     secret: segredoSessao,
     saveUninitialized: false,
     resave: false,
-    cookie: { ...opcoesCookie, secure: 'auto', maxAge: duracaoSessao }
+    cookie: { ...opcoesCookie, secure: atrasDoProxy ? true : 'auto', maxAge: duracaoSessao }
   }));
 }
 
@@ -68,7 +80,7 @@ app.use((err, req, res, next) => {
 async function iniciar() {
   try {
     await database.authenticate();
-    app.listen(port, () => {
+    app.listen(port, atrasDoProxy ? '0.0.0.0' : undefined, () => {
       console.log(`Conexão com MySQL estabelecida. BarberOS disponível na porta ${port}.`);
     });
   } catch (erro) {

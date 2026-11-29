@@ -79,7 +79,7 @@ async function login(req, res, next) {
 function encerrarSessao(req, res, next, responder) {
   function finalizar(erro) {
     if (erro) return next(erro);
-    res.clearCookie(nomeCookie, { ...opcoesCookie, secure: req.secure });
+    res.clearCookie(nomeCookie, { ...opcoesCookie, secure: Boolean(req.app.get('origem publica')) || req.secure });
     responder();
   }
 
