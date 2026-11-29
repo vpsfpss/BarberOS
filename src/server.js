@@ -46,11 +46,21 @@ app.use('/api/dashboard', exigirAuthApi, dashboardRoutes);
 app.use('/api/usuarios', exigirAuthApi, exigirAdminApi, lerCorpo, usuarioRoutes);
 
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
   if (err instanceof ConnectionError || err instanceof TimeoutError) {
     return res.status(503).json({ erro: 'Banco de dados indisponível.' });
   }
-  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-    return res.status(400).json({ erro: 'JSON inválido.' });
+  if (err.type === 'entity.too.large' || err.type === 'parameters.too.many') {
+    return res.status(413).json({ erro: 'Corpo da requisição excede o limite permitido.' });
+  }
+  if (err.type === 'charset.unsupported' || err.type === 'encoding.unsupported') {
+    return res.status(415).json({ erro: 'Codificação da requisição não suportada.' });
+  }
+  if (err.status === 400) {
+    const mensagem = err.type === 'entity.parse.failed' && req.is('application/json')
+      ? 'JSON inválido.'
+      : 'Requisição inválida.';
+    return res.status(400).json({ erro: mensagem });
   }
   return res.status(500).json({ erro: 'Erro interno do servidor.' });
 });

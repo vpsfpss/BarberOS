@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const { Sequelize } = require('sequelize');
 
-// A conexão será utilizada pelas próximas etapas, sem autenticação ou sync aqui.
+// O servidor testa a conexão ao iniciar. As tabelas são criadas pelos scripts SQL.
 const database = new Sequelize(
   process.env.DB_NAME || 'barberos',
   process.env.DB_USER || '',
