@@ -116,6 +116,28 @@ SOURCE sql/001-criar-usuarios.sql;
 
 A migração cria a tabela `usuarios` e os gatilhos de proteção sem apagar os registros existentes. Se já houver uma tabela `usuarios` com outro esquema, revise-a antes, pois o script não altera colunas de uma tabela existente. Configure o `.env` e execute os passos de inicialização do administrador e do servidor. Se o administrador inicial já existir, o script preserva a conta e sua senha.
 
+## Preparação para o Railway
+
+Use Railpack na raiz do projeto, com Node.js 24 (definido em `.node-version`) e uma réplica da aplicação. O build é `npm run build`, que gera `public/css/style.css` com o Tailwind. Mantenha as dependências de desenvolvimento disponíveis durante o build. O comando de início é `npm start`. O servidor escuta em `0.0.0.0` na porta fornecida pelo Railway. [Node.js no Railpack](https://railpack.com/languages/node)
+
+Configure estas variáveis no serviço web. O exemplo usa um serviço de banco chamado `MySQL`. [MySQL no Railway](https://docs.railway.com/databases/mysql)
+
+| Variável | Valor |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `PORT` | Fornecida pelo Railway |
+| `APP_ORIGIN` | Origem HTTPS do domínio público, sem barra final |
+| `SESSION_SECRET` | Segredo aleatório de pelo menos 32 bytes |
+| `DB_HOST` | `${{MySQL.MYSQLHOST}}` |
+| `DB_PORT` | `${{MySQL.MYSQLPORT}}` |
+| `DB_NAME` | `barberos`, criado por `banco.sql` |
+| `DB_USER` e `DB_PASSWORD` | Credenciais da conta da aplicação com SELECT, INSERT, UPDATE e DELETE em `barberos` |
+| `AUTH_USERNAME` e `AUTH_PASSWORD_HASH` | Login inicial e hash bcrypt literal, usados na criação do administrador |
+
+1. No serviço MySQL 8.0.29 ou superior, abra o cliente a partir da raiz do projeto com `railway connect MySQL --ssh` no ambiente correto. Use uma conta administrativa para executar `SOURCE banco.sql;` em uma instalação nova. O script cria e seleciona `barberos`, instala as tabelas e os gatilhos e carrega dados de exemplo. Em um banco BarberOS existente sem a tabela de usuários, selecione `barberos` com `USE barberos;` e execute apenas `SOURCE sql/001-criar-usuarios.sql;`. Crie ou conceda acesso à conta que o serviço web usará. [Conexão via SSH](https://docs.railway.com/cli/connect)
+2. Após a primeira inicialização do serviço web, abra o terminal do contêiner com `railway ssh -s BarberOS` (ajuste o nome do serviço) e execute `node scripts/inicializar-admin.js` na raiz da aplicação. O script usa a conexão privada do serviço e preserva a conta inicial se ela já existir. Depois da criação, você pode remover as duas variáveis de inicialização. [Terminal do serviço](https://docs.railway.com/cli/ssh)
+3. Acesse `/login` pelo domínio HTTPS configurado em `APP_ORIGIN`. A aplicação confia em um salto de proxy, usa cookies de sessão `Secure`, `HttpOnly` e `SameSite=Strict` e compara a origem das escritas com o domínio configurado. Exponha o serviço web pelo proxy HTTPS do Railway. As sessões ficam em memória e são encerradas quando o processo reinicia. [Proxy HTTPS do Railway](https://docs.railway.com/networking/public-networking/specs-and-limits)
+
 ## Testes automatizados
 
 Depois de instalar as dependências, execute `npm test` na raiz do projeto. Os testes verificam dados inválidos, conflitos de horário e agendamentos consecutivos. As operações de persistência são simuladas, dispensando um servidor MySQL.

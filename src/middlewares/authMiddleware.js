@@ -53,7 +53,7 @@ function protegerEscritas(req, res, next) {
   if (site === 'cross-site' || site === 'same-site') return origemExterna();
   if (origem !== undefined || referer !== undefined) {
     try {
-      const destino = new URL(`${req.protocol}://${req.get('Host')}`).origin;
+      const destino = req.app.get('origem publica') ?? new URL(`${req.protocol}://${req.get('Host')}`).origin;
       const fonte = origem ?? new URL(referer).origin;
       if (fonte !== destino) return origemExterna();
     } catch {
