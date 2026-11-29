@@ -116,6 +116,14 @@ SOURCE sql/001-criar-usuarios.sql;
 
 A migração cria a tabela `usuarios` e os gatilhos de proteção sem apagar os registros existentes. Se já houver uma tabela `usuarios` com outro esquema, revise-a antes, pois o script não altera colunas de uma tabela existente. Configure o `.env` e execute os passos de inicialização do administrador e do servidor. Se o administrador inicial já existir, o script preserva a conta e sua senha.
 
+## Testes automatizados
+
+Depois de instalar as dependências, execute `npm test` na raiz do projeto. Os testes verificam dados inválidos, conflitos de horário e agendamentos consecutivos. As operações de persistência são simuladas, dispensando um servidor MySQL.
+
+![Requisições da aplicação na aba Network](docs/testes-network.png)
+
+A aba Network mostra requisições feitas com a Fetch API: GET 200 para consultas, POST 201 para criar um agendamento e DELETE 204 para excluí-lo.
+
 ## Rotas das páginas
 
 | Rota | Acesso |
