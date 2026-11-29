@@ -5,6 +5,7 @@
   "private": true,
   "main": "src/server.js",
   "scripts": {
+    "test": "node --test",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/style.css",
