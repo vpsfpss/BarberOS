@@ -6,9 +6,19 @@
     padding: 16px;
   }
   .admin-table { table-layout: fixed; }
-  .admin-table th:last-child { width: 170px; }
+  .admin-table th:nth-child(5) { width: 80px; }
+  .admin-table th:last-child { width: 320px; }
+  .admin-table .data-cell {
+    padding-block: 8px;
+    vertical-align: middle;
+  }
   .admin-cell-label { display: none; }
-  .admin-table .record-actions button { font-size: 13px; }
+  .admin-table .data-cell .record-actions button {
+    width: auto;
+    padding-inline: 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
   .status-acesso {
     display: inline-block;
     max-width: 100%;
@@ -25,6 +35,9 @@
     padding-top: 16px;
     border-top: 1px solid var(--border);
   }
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .admin-table th:last-child { width: 245px; }
+  }
   @media (max-width: 1023px) {
     .admin-table:not([hidden]), .admin-table tbody { display: block; }
     .admin-table thead {
@@ -37,6 +50,7 @@
     .admin-table tr {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
       gap: 12px 16px;
       padding: 16px;
     }
@@ -49,5 +63,8 @@
     .admin-indicators .dashboard-indicator { padding: 10px; }
     .admin-indicators dt { min-height: 3em; align-items: start; font-size: 12px; }
     .admin-indicators dd { font-size: 24px; }
+  }
+  @media (max-width: 359px) {
+    .admin-filtros { grid-template-columns: minmax(0, 1fr); }
   }
 }

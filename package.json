@@ -1,5 +1,5 @@
 {
-  "name": "barbertime",
+  "name": "barberos",
   "version": "1.0.0",
   "description": "O objetivo é criar um sistema de agendamento para uma barbearia, facilitando o cadastro de barbeiros, serviços e horários dos clientes.",
   "private": true,
@@ -12,16 +12,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vpsfpss/BarberTime.git"
+    "url": "git+https://github.com/vpsfpss/BarberOS.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/vpsfpss/BarberTime/issues"
+    "url": "https://github.com/vpsfpss/BarberOS/issues"
   },
-  "homepage": "https://github.com/vpsfpss/BarberTime#readme",
+  "homepage": "https://github.com/vpsfpss/BarberOS#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",

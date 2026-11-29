@@ -56,10 +56,15 @@ function abrirFormulario(servico = null) {
 
 function criarLinha(servico) {
   const linha = document.createElement('tr');
-  for (const valor of [servico.nome, new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(servico.preco), `${servico.duracao} min`]) {
+  const precoFormatado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(servico.preco);
+  for (const [rotulo, valor] of [['Nome', servico.nome], ['Preço', precoFormatado], ['Duração', `${servico.duracao} min`]]) {
     const celula = document.createElement('td');
     celula.className = 'data-cell';
-    celula.textContent = valor;
+    const legenda = document.createElement('span');
+    legenda.className = 'service-cell-label';
+    legenda.setAttribute('aria-hidden', 'true');
+    legenda.textContent = rotulo;
+    celula.append(legenda, valor);
     linha.append(celula);
   }
   const acoes = document.createElement('td');

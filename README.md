@@ -53,6 +53,8 @@ banco.sql        Criação do banco e carga de exemplo
 
 Barbeiros com agendamentos ou conta vinculada e serviços com agendamentos não podem ser excluídos. A duração de um serviço também fica protegida enquanto houver agendamentos vinculados.
 
+Consulte a [modelagem do banco](docs/modelagem.md) para ver os campos, as chaves e as restrições.
+
 ## Autenticação e permissões
 
 | Perfil | Permissões |
@@ -66,7 +68,7 @@ O administrador inicial é criado pelo script de instalação. O banco protege e
 
 ## Instalação e execução
 
-É necessário ter Git, Node.js 24 com npm e MySQL. Use uma versão do MySQL com suporte a índices funcionais, restrições `CHECK` e `CREATE TRIGGER IF NOT EXISTS`.
+É necessário ter Git, Node.js 24 com npm e MySQL 8.0.29 ou mais recente. Os scripts usam índices funcionais, restrições `CHECK` e `CREATE TRIGGER IF NOT EXISTS`. [Manual do MySQL](https://dev.mysql.com/doc/refman/8.0/en/create-trigger.html)
 
 1. Clone o repositório e instale as dependências com o arquivo de versões do projeto.
 
@@ -82,9 +84,11 @@ O administrador inicial é criado pelo script de instalação. O banco protege e
    SOURCE banco.sql;
    ```
 
-3. Copie `.env.example` para `.env` na raiz. Preencha `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` com os dados da conexão. Use `barberos` em `DB_NAME` para a instalação acima. A porta HTTP é configurada por `PORT` e o padrão é `3000`.
+   Se o cliente MySQL 26.10 rejeitar `SOURCE`, abra-o com `mysql --commands -u SEU_USUARIO_MYSQL -p` e execute o comando novamente. A mesma opção vale para a migração abaixo. [Opções do cliente MySQL](https://dev.mysql.com/doc/refman/26.10/en/mysql-command-options.html#option_mysql_commands)
 
-4. Escolha o login do administrador, com até 50 caracteres, e defina `AUTH_USERNAME`. Gere uma senha inicial e seu hash com o primeiro comando. Guarde a senha em local seguro e copie somente o valor do hash para `AUTH_PASSWORD_HASH` no `.env`. Com o segundo comando, gere um valor aleatório para `SESSION_SECRET`. Substitua os valores de exemplo e mantenha o `.env` fora do Git.
+3. Copie `.env.example` para `.env` na raiz. Preencha `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD`. Use `barberos` em `DB_NAME` para a instalação acima. Use uma conta MySQL própria da aplicação, com `SELECT`, `INSERT`, `UPDATE` e `DELETE` no banco da aplicação. A porta HTTP é definida por `PORT` e o padrão é `3000`.
+
+4. Escolha o login do administrador, com até 50 caracteres, e defina `AUTH_USERNAME`. Gere uma senha inicial e seu hash com o primeiro comando. Guarde a senha em local seguro e copie a linha `AUTH_PASSWORD_HASH=...` para o `.env`. Copie a saída do segundo comando para o valor de `SESSION_SECRET`. Mantenha o `.env` fora do Git.
 
    ```sh
    node -e "const senha = require('node:crypto').randomBytes(24).toString('base64url'); console.log('Senha inicial:', senha); console.log('AUTH_PASSWORD_HASH=' + require('bcrypt').hashSync(senha, 12));"
@@ -112,9 +116,18 @@ SOURCE sql/001-criar-usuarios.sql;
 
 A migração cria a tabela `usuarios` e os gatilhos de proteção sem apagar os registros existentes. Se já houver uma tabela `usuarios` com outro esquema, revise-a antes, pois o script não altera colunas de uma tabela existente. Configure o `.env` e execute os passos de inicialização do administrador e do servidor. Se o administrador inicial já existir, o script preserva a conta e sua senha.
 
+## Rotas das páginas
+
+| Rota | Acesso |
+| --- | --- |
+| `/` | Redireciona para `/dashboard` com sessão válida e para `/login` nos demais casos. |
+| `/login` | Exibe o formulário de login ou redireciona ao dashboard quando já autenticado. |
+| `/dashboard`, `/agendamentos` | Administradores e barbeiros autenticados. |
+| `/barbeiros`, `/servicos`, `/admin` | Administradores autenticados. |
+
 ## API REST
 
-As rotas abaixo usam o prefixo `/api`. Nas rotas protegidas, `401` indica sessão ausente ou inválida, e `403` indica acesso proibido. Requisições de escrita de origem recusada também retornam `403`. Erros internos podem retornar `500` e casos tratados de indisponibilidade podem retornar `503`.
+As rotas abaixo usam o prefixo `/api`. Nas rotas protegidas, `401` indica sessão ausente ou inválida, e `403` indica acesso proibido. Escritas de origem recusada retornam `403`. O servidor responde com `413` quando o corpo excede os limites do parser e `415` para codificações incompatíveis. Erros internos podem retornar `500` e casos tratados de indisponibilidade podem retornar `503`.
 
 | Método | Rota | Finalidade | Principais códigos |
 | --- | --- | --- | --- |
@@ -146,6 +159,13 @@ As rotas de usuários e as operações de barbeiros e serviços além da listage
 
 - O banco guarda hashes bcrypt. As senhas criadas pela aplicação usam custo 12, com mínimo de oito caracteres e máximo de 72 bytes. As respostas da API omitem os hashes.
 - O login renova o identificador da sessão. A sessão dura oito horas e o cookie usa `HttpOnly` e `SameSite=Strict`, com `Secure` quando a conexão é reconhecida como HTTPS. O servidor verifica se a conta segue ativa e se a sessão continua válida.
-- Alterar a própria senha, redefinir uma senha pelo painel ou desativar uma conta invalida as sessões da conta afetada. As tentativas de login são limitadas por IP e as de alteração da própria senha por conta.
+- Alterar a própria senha, redefinir uma senha pelo painel ou desativar uma conta invalida as sessões da conta afetada. O limite é de cinco tentativas em 15 minutos, por IP no login e por conta na troca da própria senha.
 - O servidor valida as permissões e verifica os cabeçalhos de origem disponíveis em requisições de escrita.
 - As sessões, suas versões de invalidação e os contadores de tentativas ficam em memória. O reinício do servidor encerra as sessões e limpa os contadores. Esses dados não são compartilhados entre instâncias do servidor.
+
+### Checklist de configuração
+
+- [ ] Guarde o `.env` fora do Git e use uma conta MySQL com acesso restrito ao banco da aplicação.
+- [ ] Gere um `SESSION_SECRET` próprio com pelo menos 32 bytes e use uma senha inicial exclusiva. Se uma instalação usou a antiga senha de demonstração, altere-a pelo perfil. Rodar o script de inicialização novamente preserva a senha existente.
+- [ ] Mantenha o HTTP local para desenvolvimento. Em um ambiente com HTTPS, confira se o Express reconhece a conexão como segura e se o cookie tem o atributo `Secure`. A aplicação não configura confiança em proxy reverso.
+- [ ] Rode `npm audit` e avalie os alertas antes de atualizar dependências.

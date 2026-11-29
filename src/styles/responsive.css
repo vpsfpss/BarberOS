@@ -15,13 +15,28 @@
       inset-inline: auto 16px;
     }
   }
+  .service-cell-label { display: none; }
   @media (max-width: 479px) {
     .data-table { table-layout: fixed; }
     .data-table th:nth-child(2) { width: 72px; }
     .data-table th:nth-child(3) { width: 72px; white-space: nowrap; }
     .data-table th:last-child { width: 88px; }
     .data-table th, .data-cell { padding-inline: 4px; }
+    .service-table, .service-table tbody { display: block; }
+    .service-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      padding: 16px;
+    }
+    .service-table td:is(:first-child, :last-child) { grid-column: 1 / -1; }
+    .service-table .data-cell { padding: 0; }
+    .service-cell-label { display: block; color: var(--text-muted); font-size: 12px; font-weight: 500; }
     .data-cell .record-actions button { width: 100%; padding-inline: 8px; }
+    .service-table .record-actions button { width: auto; }
+  }
+  @media (max-width: 389px) {
+    .appointment-filters { grid-template-columns: minmax(0, 1fr); }
   }
   @media (min-width: 640px) {
     .app-dialog { padding: 32px; }

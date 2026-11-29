@@ -25,3 +25,6 @@ public/css/style.css
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Cópia compactada do projeto
+/BarberOS.zip
